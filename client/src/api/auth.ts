@@ -61,16 +61,23 @@ export async function logout(): Promise<void> {
   });
 }
 
-export function markSessionActive() {
-  localStorage.setItem(SESSION_HINT_KEY, "1");
+export function markSessionActive(remember = true) {
+  if (remember) {
+    localStorage.setItem(SESSION_HINT_KEY, "1");
+    sessionStorage.removeItem(SESSION_HINT_KEY);
+  } else {
+    sessionStorage.setItem(SESSION_HINT_KEY, "1");
+    localStorage.removeItem(SESSION_HINT_KEY);
+  }
 }
 
 export function clearSessionHint() {
   localStorage.removeItem(SESSION_HINT_KEY);
+  sessionStorage.removeItem(SESSION_HINT_KEY);
 }
 
 export function hasSessionHint(): boolean {
-  return localStorage.getItem(SESSION_HINT_KEY) === "1";
+  return localStorage.getItem(SESSION_HINT_KEY) === "1" || sessionStorage.getItem(SESSION_HINT_KEY) === "1";
 }
 
 // export async function getMe() : Promise<User> {

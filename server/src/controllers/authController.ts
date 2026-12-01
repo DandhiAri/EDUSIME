@@ -98,8 +98,8 @@ function toUserResponse(user: Users): UserResponse {
 }
 
 type StoredSession =
-  | { id: string; role: Role; rotatedTo?: never; rotatedAt?: never }
-  | { rotatedTo: string; rotatedAt: number; id?: never; role?: never };
+  | { id: string; role: Role; rotatedTo?: never; rotatedAt?: never; remember?: boolean }
+  | { rotatedTo: string; rotatedAt: number; id?: never; role?: never, remember?: boolean };
 
 // 1. Login menggunakan form (email + password)
 export async function login(req: Request, res: Response) {
@@ -120,10 +120,12 @@ export async function login(req: Request, res: Response) {
       return res.status(401).json({ message: "Email atau password salah" });
     }
 
+    const remember = req.body?.remember !== false;
     const token = await createAuthSession(
       res,
       user._id.toString(),
-      user.role
+      user.role,
+      {remember}
     );
 
     return res.status(200).json({
@@ -194,16 +196,18 @@ export async function autoLogin(req: Request, res: Response) {
     const nextRawToken = crypto.randomBytes(32).toString("hex");
     const nextKey = `session${hashSessionToken(nextRawToken)}`;
 
+    const remember = parsed.remember ?? true;
     await createAuthSession(res, user._id.toString(), user.role, {
       rawToken: nextRawToken,
       setCookie: false,
+      remember,
     });
     await redisClient.set(
       oldKey,
       JSON.stringify({rotatedTo: nextKey, rotatedAt: Date.now()}),
       {EX: ROTATION_GRACE_SECONDS}
     );
-    setAuthCookie(res, nextRawToken);
+    setAuthCookie(res, nextRawToken, remember);
     return res.status(200).json({
       message: "Auto-login berhasil",
       data: {
