@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useLocation } from "react-router";
 
 export interface NavItem {
   label: string;
@@ -37,7 +38,7 @@ const DEFAULT_NAV: NavItem[] = [
   {
     label: "Keanggotaan",
     icon: Users,
-    items: [{ label: "Siswa" }, { label: "Guru" }, { label: "Kelas" }],
+    items: [{label: "User", href: "/users" },{ label: "Siswa" }, { label: "Guru" }, { label: "Kelas" }],
   },
   {
     label: "Presensi",
@@ -196,6 +197,17 @@ export function Sidebar({
   activeMenu = "Dashboard",
   navItems = DEFAULT_NAV,
 }: SidebarProps) {
+  const { pathname } = useLocation();
+  const resolvedActiveMenu =
+    activeMenu ??
+    navItems.find((item) => {
+      if (item.href && pathname.startsWith(item.href)) return true;
+      if (item.items) {
+        return item.items.some((sub) => sub.href && pathname.startsWith(sub.href));
+      }
+      return false;
+    })?.label ??
+    "Dashboard";
   useEffect(() => {
     if (!mobileOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -216,7 +228,7 @@ export function Sidebar({
         <SidebarContent
           collapsed={collapsed}
           onToggle={onToggle}
-          activeMenu={activeMenu}
+          activeMenu={resolvedActiveMenu}
           navItems={navItems}
         />
       </motion.aside>
@@ -245,7 +257,7 @@ export function Sidebar({
                 isMobile
                 onToggle={onToggle}
                 onMobileClose={onMobileClose}
-                activeMenu={activeMenu}
+                activeMenu={resolvedActiveMenu}
                 navItems={navItems}
               />
             </motion.aside>

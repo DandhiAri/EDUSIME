@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { motion } from "motion/react";
 import { LogOut, Moon, Search, Sun, Menu } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { catatan, kpis, presensi, progres, pengumuman } from "@/data/sample";
-import { RataRataNilaiCard } from "#components/RataRataNilaiCard";
-import { Sidebar } from "#components/Sidebar";
+import { RataRataNilaiCard } from "@/components/RataRataNilaiCard";
+import { Sidebar } from "@/components/Sidebar";
 
 const pill: Record<string, string> = {
   Alpa: "bg-destructive/15 text-destructive-text",
@@ -21,6 +20,7 @@ export default function Dashboard() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const total = presensi.reduce((a, b) => a + b.n, 0);
+
   function getProgresStatus(nilai: number, rapor: number) {
     const avg = (nilai + rapor) / 2;
     if (avg >= 85) {
@@ -40,8 +40,9 @@ export default function Dashboard() {
       className: "bg-rose-500/15 text-rose-400",
     };
   }
+
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen overflow-x-clip">
       <Sidebar
         collapsed={collapsed}
         onToggle={() => setCollapsed((c) => !c)}
@@ -49,37 +50,33 @@ export default function Dashboard() {
         onMobileClose={() => setMobileOpen(false)}
         activeMenu="Dashboard"
       />
+
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center gap-4 border-b bg-card px-4 py-3.5 md:px-7">
+        <header className="flex flex-wrap items-center gap-3 border-b bg-card px-4 py-3 sm:gap-4 sm:py-3.5 md:px-7">
           <Button
+            type="button"
             variant="outline"
             size="icon"
             onClick={() => setMobileOpen(true)}
             aria-label="Buka menu"
-            className="md:hidden shrink-0 size-10"
+            className="size-10 shrink-0 md:hidden"
           >
             <Menu className="size-5" />
           </Button>
-          <div>
-            <h1 className="text-[22px] font-extrabold">Dashboard</h1>
-            <p className="text-[13px] text-muted-foreground">
+
+          <div className="min-w-0">
+            <h1 className="text-xl font-extrabold sm:text-[22px]">Dashboard</h1>
+            <p className="text-xs text-muted-foreground sm:text-[13px]">
               Sabtu, 28 November 2026
             </p>
           </div>
-          <label className="flex h-11 min-w-[200px] max-w-[420px] flex-1 items-center gap-2 rounded-lg border bg-background px-3">
-            <Search className="size-[18px] text-muted-foreground" aria-hidden />
-            <input
-              type="search"
-              aria-label="Pencarian global"
-              placeholder="Cari siswa, guru, NIS, NIP, kelas…"
-              className="flex-1 bg-transparent text-sm outline-none"
-            />
-          </label>
-          <div className="ml-auto flex items-center gap-3">
-            <span className="hidden rounded-lg bg-warning px-3 py-2 text-[13px] font-bold text-[#1E293B] sm:block">
+
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <span className="hidden rounded-lg bg-warning px-3 py-2 text-[13px] font-bold text-[#1E293B] lg:block">
               TA 2026/2027 · Ganjil
             </span>
             <Button
+              type="button"
               variant="outline"
               size="icon"
               onClick={toggle}
@@ -98,6 +95,7 @@ export default function Dashboard() {
               </span>
             </div>
             <Button
+              type="button"
               variant="outline"
               size="icon"
               onClick={logout}
@@ -106,31 +104,46 @@ export default function Dashboard() {
               <LogOut className="size-5" />
             </Button>
           </div>
+
+          <label className="flex h-10 w-full items-center gap-2 rounded-lg border bg-background px-3 sm:order-none sm:h-11 sm:w-auto sm:min-w-[200px] sm:max-w-[360px] sm:flex-1">
+            <Search className="size-4 shrink-0 text-muted-foreground sm:size-[18px]" aria-hidden />
+            <input
+              type="search"
+              aria-label="Pencarian global"
+              placeholder="Cari siswa, guru, NIS, NIP, kelas…"
+              className="w-full min-w-0 flex-1 bg-transparent text-sm outline-none"
+            />
+          </label>
         </header>
-        <main className="flex flex-col gap-5 p-4 md:p-7">
+
+        <main className="flex flex-col gap-4 p-3.5 sm:gap-5 sm:p-4 md:p-7">
           {/* 1. KPI Cards */}
-          <section className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(210px,1fr))]">
+          <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
             {kpis.map((k) => (
               <div
                 key={k.label}
-                className="flex flex-col justify-between gap-1 rounded-xl border bg-card p-5"
+                className="flex flex-col justify-between gap-1 rounded-xl border bg-card p-4 sm:p-5"
               >
-                <p className="text-[13px] font-medium text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground sm:text-[13px]">
                   {k.label}
                 </p>
-                <p className="text-3xl font-extrabold tabular-nums tracking-tight">
+                <p className="text-2xl font-extrabold tabular-nums tracking-tight sm:text-3xl">
                   {k.value}
                 </p>
                 <p className="text-xs text-muted-foreground">{k.note}</p>
               </div>
             ))}
           </section>
+
+          {/* 2. Rata-rata Nilai Siswa & Pengumuman Terbaru */}
           <section className="grid gap-4 lg:grid-cols-[1.55fr_1fr]">
             <RataRataNilaiCard />
-            {/* Kartu Pengumuman Terbaru di sebelah kanan */}
-            <div className="rounded-xl border bg-card p-5">
+
+            <div className="rounded-xl border bg-card p-4 sm:p-5">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-bold">Pengumuman Terbaru</h2>
+                <h2 className="text-sm font-bold sm:text-base">
+                  Pengumuman Terbaru
+                </h2>
                 <a
                   href="#"
                   className="text-xs font-semibold text-primary hover:underline"
@@ -144,7 +157,7 @@ export default function Dashboard() {
                   <article
                     key={item.id}
                     className={cn(
-                      "rounded-xl border p-3.5 transition-colors",
+                      "rounded-xl border p-3 transition-colors sm:p-3.5",
                       item.highlight
                         ? "border-amber-500/40 bg-amber-500/10"
                         : "bg-background/40",
@@ -163,18 +176,50 @@ export default function Dashboard() {
             </div>
           </section>
 
-          {/* 2. Catatan Presensi (Kiri) & Presensi Hari Ini (Kanan) */}
+          {/* 3. Catatan Presensi (Kiri) & Presensi Hari Ini (Kanan) */}
           <section className="grid gap-4 lg:grid-cols-[1.55fr_1fr]">
-            <div className="rounded-xl border bg-card p-5">
+            <div className="min-w-0 rounded-xl border bg-card p-4 sm:p-5">
               <div className="mb-3 flex items-center justify-between">
                 <div>
-                  <h2 className="font-bold">Catatan Presensi Siswa</h2>
+                  <h2 className="text-sm font-bold sm:text-base">
+                    Catatan Presensi Siswa
+                  </h2>
                   <p className="text-xs text-muted-foreground">
                     Log terbaru hari ini
                   </p>
                 </div>
               </div>
-              <div className="overflow-x-auto">
+
+              {/* Tampilan kartu khusus HP */}
+              <div className="flex flex-col gap-2.5 sm:hidden">
+                {catatan.map((c) => (
+                  <div
+                    key={c.nis}
+                    className="rounded-xl border bg-background/40 p-3 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-bold">{c.nama}</p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {c.kelas} · NIS {c.nis}
+                        </p>
+                      </div>
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold",
+                          pill[c.status],
+                        )}
+                      >
+                        {c.status}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-muted-foreground">{c.note}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Tampilan tabel untuk tablet & desktop */}
+              <div className="hidden overflow-x-auto sm:block">
                 <table className="w-full text-[13px]">
                   <thead>
                     <tr className="border-b text-left text-[11px] uppercase tracking-wider text-muted-foreground">
@@ -217,13 +262,15 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="rounded-xl border bg-card p-5">
-              <h2 className="font-bold">Presensi Hari Ini</h2>
+            <div className="min-w-0 rounded-xl border bg-card p-4 sm:p-5">
+              <h2 className="text-sm font-bold sm:text-base">
+                Presensi Hari Ini
+              </h2>
               <p className="text-xs text-muted-foreground">
                 Total {total.toLocaleString("id-ID")} peserta tercatat
               </p>
               <div
-                className="my-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-muted"
+                className="my-3.5 flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-muted sm:my-4"
                 role="img"
                 aria-label="Komposisi presensi hari ini"
               >
@@ -237,7 +284,7 @@ export default function Dashboard() {
                   />
                 ))}
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 {presensi.map((p) => {
                   const pct =
                     total > 0
@@ -246,7 +293,7 @@ export default function Dashboard() {
                   return (
                     <div
                       key={p.key}
-                      className="rounded-xl border bg-background/50 p-3.5"
+                      className="rounded-xl border bg-background/50 p-3 sm:p-3.5"
                     >
                       <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                         <span
@@ -255,7 +302,7 @@ export default function Dashboard() {
                         />
                         {p.key}
                       </p>
-                      <p className="mt-1 text-xl font-extrabold tabular-nums">
+                      <p className="mt-1 text-lg font-extrabold tabular-nums sm:text-xl">
                         {p.n.toLocaleString("id-ID")}
                       </p>
                       <span className="mt-1 inline-block rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">
@@ -268,24 +315,24 @@ export default function Dashboard() {
             </div>
           </section>
 
-          {/* 3. Progres Input Nilai & Nilai Rapor per Kelas */}
-          <section className="rounded-xl border bg-card p-5">
-            <h2 className="font-bold">
+          {/* 4. Progres Input Nilai & Nilai Rapor per Kelas */}
+          <section className="min-w-0 rounded-xl border bg-card p-4 sm:p-5">
+            <h2 className="text-sm font-bold sm:text-base">
               Progres Input Nilai &amp; Nilai Rapor per Kelas
             </h2>
-            <p className="mb-3 text-[13px] text-muted-foreground">
+            <p className="mb-3 text-xs text-muted-foreground sm:text-[13px]">
               Semester Ganjil 2026/2027
             </p>
             <div className="overflow-x-auto">
-              <table className="w-full text-[13px]">
+              <table className="w-full text-xs sm:text-[13px]">
                 <thead>
                   <tr className="border-b text-left text-[11px] uppercase tracking-wider text-muted-foreground">
-                    <th className="p-2.5">Kelas</th>
-                    <th className="p-2.5">Wali Kelas</th>
-                    <th className="p-2.5 text-right">Siswa</th>
-                    <th className="p-2.5">Input Nilai</th>
-                    <th className="p-2.5">Nilai Rapor</th>
-                    <th className="p-2.5">Status</th>
+                    <th className="p-2 sm:p-2.5">Kelas</th>
+                    <th className="p-2 sm:p-2.5">Wali Kelas</th>
+                    <th className="p-2 text-right sm:p-2.5">Siswa</th>
+                    <th className="p-2 sm:p-2.5">Input Nilai</th>
+                    <th className="p-2 sm:p-2.5">Nilai Rapor</th>
+                    <th className="p-2 sm:p-2.5">Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -293,15 +340,20 @@ export default function Dashboard() {
                     const status = getProgresStatus(r.nilai, r.rapor);
                     return (
                       <tr key={r.kelas} className="border-b last:border-0">
-                        <td className="p-2.5 font-bold whitespace-nowrap">
+                        <td className="p-2 font-bold whitespace-nowrap sm:p-2.5">
                           {r.kelas}
                         </td>
-                        <td className="p-2.5 whitespace-nowrap">{r.wali}</td>
-                        <td className="p-2.5 text-right tabular-nums">
+                        <td className="p-2 whitespace-nowrap sm:p-2.5">
+                          {r.wali}
+                        </td>
+                        <td className="p-2 text-right tabular-nums sm:p-2.5">
                           {r.siswa}
                         </td>
                         {[r.nilai, r.rapor].map((v, i) => (
-                          <td key={i} className="min-w-[140px] p-2.5">
+                          <td
+                            key={i}
+                            className="min-w-[115px] p-2 sm:min-w-[140px] sm:p-2.5"
+                          >
                             <div className="flex items-center gap-2">
                               <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
                                 <div
@@ -312,16 +364,16 @@ export default function Dashboard() {
                                   style={{ width: `${v}%` }}
                                 />
                               </div>
-                              <span className="w-9 text-right text-xs font-semibold tabular-nums text-muted-foreground">
+                              <span className="w-8 text-right text-[11px] font-semibold tabular-nums text-muted-foreground sm:w-9 sm:text-xs">
                                 {v}%
                               </span>
                             </div>
                           </td>
                         ))}
-                        <td className="p-2.5 whitespace-nowrap">
+                        <td className="p-2 whitespace-nowrap sm:p-2.5">
                           <span
                             className={cn(
-                              "inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                              "inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold sm:text-xs",
                               status.className,
                             )}
                           >

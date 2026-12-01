@@ -4,13 +4,11 @@ export async function request<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const token = localStorage.getItem("token");
-
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers as Record<string, string> | undefined),
     },
   });
@@ -20,9 +18,9 @@ export async function request<T>(
     window.location.href = "/login";
   }
 
-  const body = await res.json();
+  const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.message ?? "Terjadi kesalahan");
-  return body;
+  return body as T;
 }
 
 export const http = {

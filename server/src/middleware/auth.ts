@@ -89,7 +89,7 @@ export async function authenticate(
 ) {
   const token = extractToken(req);
   if (!token) {
-    return res.status(401).json({ message: "Token tidak ditemukan" });
+    return res.status(401).json({ message: "Token tidak ditemukan 4" });
   }
 
   try {
