@@ -1,150 +1,25 @@
 import { useState } from "react";
 import { motion } from "motion/react";
-import {
-  BookOpen,
-  CalendarCheck,
-  ChevronDown,
-  GraduationCap,
-  LayoutDashboard,
-  LogOut,
-  Moon,
-  PanelLeftClose,
-  Search,
-  Sun,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { LogOut, Moon, Search, Sun, Menu } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import {
-  catatan,
-  kpis,
-  presensi,
-  progres,
-  pengumuman,
-} from "@/data/sample";
+import { catatan, kpis, presensi, progres, pengumuman } from "@/data/sample";
 import { RataRataNilaiCard } from "#components/RataRataNilaiCard";
+import { Sidebar } from "#components/Sidebar";
 
-const nav: { label: string; icon: LucideIcon; items?: string[] }[] = [
-  { label: "Dashboard", icon: LayoutDashboard },
-  {
-    label: "Akademik",
-    icon: BookOpen,
-    items: [
-      "Tahun Ajaran",
-      "Mata Pelajaran",
-      "Jadwal Pelajaran",
-      "Nilai Rapor",
-      "Nilai (Tugas, Ulangan, UTS, UAS)",
-    ],
-  },
-  { label: "Keanggotaan", icon: Users, items: ["Siswa", "Guru", "Kelas"] },
-  {
-    label: "Presensi",
-    icon: CalendarCheck,
-    items: ["Presensi Siswa", "Catatan Presensi"],
-  },
-];
 const pill: Record<string, string> = {
   Alpa: "bg-destructive/15 text-destructive-text",
   Sakit: "bg-warning/20 text-foreground",
   Izin: "bg-warning/20 text-foreground",
 };
 
-function Sidebar({
-  collapsed,
-  onToggle,
-}: {
-  collapsed: boolean;
-  onToggle: () => void;
-}) {
-  const [open, setOpen] = useState<string | null>("Akademik");
-  return (
-    <motion.aside
-      animate={{ width: collapsed ? 76 : 256 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
-      className="sticky top-0 hidden h-screen shrink-0 flex-col gap-1 overflow-y-auto border-r bg-card p-3 md:flex"
-    >
-      <div
-        className={cn(
-          "mb-4 flex items-center gap-2.5",
-          collapsed && "flex-col",
-        )}
-      >
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-          <GraduationCap className="size-6" aria-hidden />
-        </span>
-        {!collapsed && (
-          <span className="text-[17px] font-extrabold">SIM Sekolah</span>
-        )}
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={onToggle}
-          aria-label={collapsed ? "Buka sidebar" : "Ciutkan sidebar"}
-          className={cn("size-9", !collapsed && "ml-auto")}
-        >
-          <PanelLeftClose
-            className={cn(
-              "size-4 transition-transform",
-              collapsed && "rotate-180",
-            )}
-          />
-        </Button>
-      </div>
-      {nav.map(({ label, icon: Icon, items }) => (
-        <div key={label}>
-          <button
-            onClick={() => items && setOpen(open === label ? null : label)}
-            title={label}
-            aria-expanded={items ? open === label : undefined}
-            className={cn(
-              "flex h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-semibold hover:bg-muted",
-              collapsed && "justify-center px-0",
-              !items &&
-                "bg-accent text-accent-foreground shadow-[inset_3px_0_0_var(--primary)]",
-            )}
-          >
-            <Icon className="size-[18px] shrink-0" aria-hidden />
-            {!collapsed && (
-              <>
-                {label}
-                {items && (
-                  <ChevronDown
-                    className={cn(
-                      "ml-auto size-4 transition-transform",
-                      open === label && "rotate-180",
-                    )}
-                  />
-                )}
-              </>
-            )}
-          </button>
-          {items && open === label && !collapsed && (
-            <div className="my-1 ml-5 flex flex-col border-l pl-3">
-              {items.map((i) => (
-                <a
-                  key={i}
-                  href="#"
-                  className="rounded-lg px-2.5 py-2 text-[13px] font-medium text-muted-foreground hover:bg-muted"
-                >
-                  {i}
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-      ))}
-    </motion.aside>
-  );
-}
-
 export default function Dashboard() {
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const total = presensi.reduce((a, b) => a + b.n, 0);
   function getProgresStatus(nilai: number, rapor: number) {
     const avg = (nilai + rapor) / 2;
@@ -167,9 +42,24 @@ export default function Dashboard() {
   }
   return (
     <div className="flex min-h-screen">
-      <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
+      <Sidebar
+        collapsed={collapsed}
+        onToggle={() => setCollapsed((c) => !c)}
+        mobileOpen={mobileOpen}
+        onMobileClose={() => setMobileOpen(false)}
+        activeMenu="Dashboard"
+      />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex flex-wrap items-center gap-4 border-b bg-card px-4 py-3.5 md:px-7">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Buka menu"
+            className="md:hidden shrink-0 size-10"
+          >
+            <Menu className="size-5" />
+          </Button>
           <div>
             <h1 className="text-[22px] font-extrabold">Dashboard</h1>
             <p className="text-[13px] text-muted-foreground">
