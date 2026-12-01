@@ -8,3 +8,5 @@ router.post("/create",createAttendence);
 router.get("/:id", getAttendenceById)
 router.patch("/:id", updateAttendence)
 router.delete("/:id",deleteAttendence)
+
+export default router

@@ -6,5 +6,6 @@ export * from "./classroom.js";
 export * from "./detail_report.js";
 export * from "./schedule.js";
 export * from "./school_report.js";
-export * from "./score.js"
-export * from "./school_year.js"
+export * from "./score.js";
+export * from "./school_year.js";
+export * from "./subject.js";

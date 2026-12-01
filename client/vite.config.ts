@@ -20,6 +20,8 @@ export default defineConfig({
       "/api": {
         target: "http://localhost:5000",
         changeOrigin: true,
+        // if VITE_API_URL not write in env
+        // cookieDomainRewrite: "localhost"
       },
     },
   },

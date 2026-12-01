@@ -1,4 +1,4 @@
-@import "tailwindcss";
+/* @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/noto-sans";
@@ -117,4 +117,49 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
+} */
+
+@import "tailwindcss";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/inter";
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #F8FAFC; --foreground: #1E293B;
+  --card: #FFFFFF; --border: #E2E8F0; --input: #CBD5E1;
+  --muted: #EEF2F7; --muted-foreground: #475569;
+  --primary: #2391FF; --primary-foreground: #0B1220;
+  --accent: #E8F3FF; --accent-foreground: #0B5FC4;
+  --destructive: #F70063; --destructive-text: #B0004A;
+  --warning: #FFCD54; --success-bg: #E3F6EA; --success-text: #14693A;
+  --ring: #2391FF;
+}
+.dark {
+  --background: #0F1720; --foreground: #E3E9F0;
+  --card: #17212C; --border: #263341; --input: #33445A;
+  --muted: #1E2A38; --muted-foreground: #9AA8B8;
+  --primary: #4DA3FF; --primary-foreground: #0B1220;
+  --accent: #1B2F45; --accent-foreground: #8CC8FF;
+  --destructive: #F0508A; --destructive-text: #FF9DBE;
+  --warning: #E5BE5A; --success-bg: #173A2A; --success-text: #7FDDA3;
+  --ring: #4DA3FF;
+}
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+@theme inline {
+  --color-background: var(--background); --color-foreground: var(--foreground);
+  --color-card: var(--card); --color-border: var(--border); --color-input: var(--input);
+  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive); --color-destructive-text: var(--destructive-text);
+  --color-warning: var(--warning); --color-success-bg: var(--success-bg); --color-success-text: var(--success-text);
+  --color-ring: var(--ring);
+  --font-sans: "Plus Jakarta Sans", "Inter Variable", system-ui, sans-serif;
+  --font-num: "Inter Variable", system-ui, sans-serif;
+}
+@layer base {
+  * { border-color: var(--border); }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
 }
