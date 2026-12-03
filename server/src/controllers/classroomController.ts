@@ -4,7 +4,6 @@ import { classroomRepository } from "../repositories/classroom.repository";
 import { userRepository } from "../repositories/user.repository"; // Import user repository
 import Classroom from "../models/classroom";
 
-// 1. CREATE CLASSROOM
 export async function createClassroom(req: Request, res: Response) {
     try {
         const { name } = req.body;

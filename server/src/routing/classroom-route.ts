@@ -9,11 +9,10 @@ import {
 
 const router = Router();
 
-// Endpoint CRUD Classroom
-router.post("/", createClassroom);
+router.post("/create", createClassroom);
 router.get("/", getClassrooms);
 router.get("/:id", getClassroomWithUsers); // Endpoint ini yang akan menampilkan Kelas + Siswa
-router.put("/:id", updateClassroom);
+router.patch("/:id", updateClassroom);
 router.delete("/:id", deleteClassroom);
 
 export default router;

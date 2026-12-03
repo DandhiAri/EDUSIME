@@ -42,7 +42,7 @@ const DEFAULT_NAV: NavItem[] = [
       { label: "User", href: "/users" },
       { label: "Siswa", href: "/siswa" },
       { label: "Guru" },
-      { label: "Kelas" },
+      { label: "Kelas", href: "/kelas"},
     ],
   },
   {

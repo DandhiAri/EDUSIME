@@ -1,5 +1,4 @@
-// src/features/students/StudentTable.tsx
-import { Eye, Loader2, Pencil, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DANGER_BTN, formatDateId, getInitials } from "@/features/users/user-ui";
@@ -59,7 +58,7 @@ export function StudentTable({ students, loading, activeId, deletingId, classNam
                   <TableCell className="whitespace-nowrap tabular-nums text-muted-foreground">{s.no_hp}</TableCell>
                   <TableCell className="whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex items-center gap-1.5">
-                      <IconBtn label={`Lihat detail ${s.name}`} onClick={() => onSelect(s._id)}><Eye className="size-4" /></IconBtn>
+                      {/* <IconBtn label={`Lihat detail ${s.name}`} onClick={() => onSelect(s._id)}><Eye className="size-4" /></IconBtn> */}
                       <IconBtn label={`Ubah ${s.name}`} onClick={() => onEdit(s)}><Pencil className="size-4" /></IconBtn>
                       <IconBtn label={`Hapus ${s.name}`} onClick={() => onDelete(s)} disabled={deletingId === s._id} className={DANGER_BTN}><Trash2 className="size-4" /></IconBtn>
                     </div>
