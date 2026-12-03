@@ -58,7 +58,9 @@ export function useStudents() {
 
       const nextStudents = toList<StudentRow>(rawStudents);
       const nextClassrooms = toList<ClassroomItem>(rawClassrooms);
-      const nextAccounts = extractList(rawUsers as ListEnvelope<User>);
+      const nextAccounts = extractList<User>(rawUsers).filter(
+        (u) => String((u as User & { role?: string }).role ?? "").toLowerCase() === "siswa",
+      );
 
       setStudents(nextStudents);
       setClassrooms(nextClassrooms);
