@@ -1,4 +1,3 @@
-// src/features/users/UserDetailPanel.tsx
 import { Pencil, Trash2 } from "lucide-react";
 import type { User } from "@shareit/shared";
 import { Button } from "@/components/ui/button";

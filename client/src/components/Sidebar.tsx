@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 export interface NavItem {
   label: string;
@@ -38,7 +38,12 @@ const DEFAULT_NAV: NavItem[] = [
   {
     label: "Keanggotaan",
     icon: Users,
-    items: [{label: "User", href: "/users" },{ label: "Siswa" }, { label: "Guru" }, { label: "Kelas" }],
+    items: [
+      { label: "User", href: "/users" },
+      { label: "Siswa", href: "/siswa" },
+      { label: "Guru" },
+      { label: "Kelas" },
+    ],
   },
   {
     label: "Presensi",
@@ -56,6 +61,18 @@ interface SidebarProps {
   navItems?: NavItem[];
 }
 
+function findGroupByPathname(
+  navItems: NavItem[],
+  pathname: string,
+): string | null {
+  for (const item of navItems) {
+    if (item.items?.some((sub) => sub.href && pathname.startsWith(sub.href))) {
+      return item.label;
+    }
+  }
+  return null;
+}
+
 function SidebarContent({
   collapsed,
   isMobile = false,
@@ -71,9 +88,27 @@ function SidebarContent({
   activeMenu: string;
   navItems: NavItem[];
 }) {
-  const [open, setOpen] = useState<string | null>("Akademik");
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [openGroups, setOpenGroups] = useState<string[]>(() => {
+    const matched = findGroupByPathname(navItems, pathname);
+    return matched ? [matched] : [];
+  });
   const effectiveCollapsed = isMobile ? false : collapsed;
 
+  useEffect(() => {
+    const matched = findGroupByPathname(navItems, pathname);
+    if (matched) {
+      setOpenGroups((prev) =>
+        prev.includes(matched) ? prev : [...prev, matched],
+      );
+    }
+  }, [pathname, navItems]);
+  const toggleGroup = (label: string) => {
+    setOpenGroups((prev) =>
+      prev.includes(label) ? prev.filter((g) => g !== label) : [...prev, label],
+    );
+  };
   return (
     <>
       <div
@@ -120,7 +155,7 @@ function SidebarContent({
 
       {navItems.map(({ label, icon: Icon, href, items }) => {
         const isActive = activeMenu === label;
-        const isOpen = open === label;
+        const isOpen = openGroups.includes(label);
 
         return (
           <div key={label}>
@@ -128,9 +163,10 @@ function SidebarContent({
               type="button"
               onClick={() => {
                 if (items) {
-                  setOpen(isOpen ? null : label);
+                  toggleGroup(label);
                 } else if (isMobile) {
-                  onMobileClose?.();
+                  if (href) navigate(href);
+                  if (isMobile) onMobileClose?.();
                 }
               }}
               title={label}
@@ -146,13 +182,13 @@ function SidebarContent({
               {!effectiveCollapsed && (
                 <>
                   {href && !items ? (
-                    <a
-                      href={href}
+                    <Link
+                      to={href}
                       onClick={() => isMobile && onMobileClose?.()}
                       className="flex-1 text-left"
                     >
                       {label}
-                    </a>
+                    </Link>
                   ) : (
                     <span className="flex-1 text-left">{label}</span>
                   )}
@@ -170,16 +206,29 @@ function SidebarContent({
 
             {items && isOpen && !effectiveCollapsed && (
               <div className="my-1 ml-5 flex flex-col border-l pl-3">
-                {items.map((sub) => (
-                  <a
-                    key={sub.label}
-                    href={sub.href ?? "#"}
-                    onClick={() => isMobile && onMobileClose?.()}
-                    className="rounded-lg px-2.5 py-2 text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-                  >
-                    {sub.label}
-                  </a>
-                ))}
+                {items.map((sub) => {
+                  const subActive = sub.href && pathname.startsWith(sub.href);
+                  const cls = cn(
+                    "rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
+                    subActive &&
+                      "bg-accent/70 font-semibold text-accent-foreground shadow-[inset_3px_0_0_var(--primary)]",
+                  );
+                  if(!sub.href) {
+                    return (
+                      <span key={sub.label} className={cn(cls, "cursor-default, opacity-70")}>{sub.label}</span>
+                    );
+                  }
+                  return (
+                    <Link
+                      key={sub.label}
+                      to={sub.href}
+                      onClick={() => isMobile && onMobileClose?.()}
+                      className={cls}
+                    >
+                      {sub.label}
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -203,7 +252,9 @@ export function Sidebar({
     navItems.find((item) => {
       if (item.href && pathname.startsWith(item.href)) return true;
       if (item.items) {
-        return item.items.some((sub) => sub.href && pathname.startsWith(sub.href));
+        return item.items.some(
+          (sub) => sub.href && pathname.startsWith(sub.href),
+        );
       }
       return false;
     })?.label ??
@@ -236,7 +287,11 @@ export function Sidebar({
       {/* Mobile & Tablet (< md) Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true">
+          <div
+            className="fixed inset-0 z-50 md:hidden"
+            role="dialog"
+            aria-modal="true"
+          >
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

@@ -1,26 +1,27 @@
-// src/features/users/DeleteUserDialog.tsx
+// src/components/ConfirmDeleteDialog.tsx — dialog konfirmasi hapus yang bisa dipakai semua fitur
 import { Loader2, Trash2 } from "lucide-react";
-import type { User } from "@shareit/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DANGER_BTN } from "@/features/users/user-ui";
 import { cn } from "@/lib/utils";
-import { DANGER_BTN } from "./user-ui";
 
 interface Props {
-  target: User | null;
+  open: boolean;
+  title: string;
+  name?: string;
   busy: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }
 
-export function DeleteUserDialog({ target, busy, onCancel, onConfirm }: Props) {
+export function ConfirmDeleteDialog({ open, title, name, busy, onCancel, onConfirm }: Props) {
   return (
-    <Dialog open={target !== null} onOpenChange={(open) => !busy && !open && onCancel()}>
+    <Dialog open={open} onOpenChange={(o) => !busy && !o && onCancel()}>
       <DialogContent className="gap-5 rounded-2xl border bg-card p-6 sm:max-w-sm">
         <DialogHeader className="gap-1.5 text-left">
-          <DialogTitle className="text-lg font-extrabold">Hapus akun ini?</DialogTitle>
+          <DialogTitle className="text-lg font-extrabold">{title}</DialogTitle>
           <DialogDescription className="text-[13px]">
-            Akun <b className="text-foreground">{target?.name}</b> akan dihapus permanen dan tidak bisa dikembalikan.
+            <b className="text-foreground">{name}</b> akan dihapus permanen dan tidak bisa dikembalikan.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:justify-end">

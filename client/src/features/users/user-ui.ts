@@ -1,4 +1,3 @@
-// src/features/users/user-ui.ts — tipe, konstanta, dan fungsi bantu untuk fitur akun user
 import type { Role, User } from "@shareit/shared";
 
 export type UserWithId = User & { _id?: string; id?: string };
@@ -46,16 +45,16 @@ export function validateForm(f: FormState, isEdit: boolean) {
   return "";
 }
 
-export function exportUsersCsv(users: User[], filename = "akun-user.csv") {
-  const rows = [
-    ["Nama", "Email", "Nomor Telepon", "Role", "Dibuat"],
-    ...users.map((u) => [u.name, u.email, u.number_phone, u.role, formatDateId(u.createdAt)]),
-  ];
-  const csv = rows.map((r) => r.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(",")).join("\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
+// export function exportUsersCsv(users: User[], filename = "akun-user.csv") {
+//   const rows = [
+//     ["Nama", "Email", "Nomor Telepon", "Role", "Dibuat"],
+//     ...users.map((u) => [u.name, u.email, u.number_phone, u.role, formatDateId(u.createdAt)]),
+//   ];
+//   const csv = rows.map((r) => r.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(",")).join("\n");
+//   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+//   const a = document.createElement("a");
+//   a.href = url;
+//   a.download = filename;
+//   a.click();
+//   URL.revokeObjectURL(url);
+// }

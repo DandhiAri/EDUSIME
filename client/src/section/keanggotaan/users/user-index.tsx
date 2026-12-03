@@ -1,17 +1,16 @@
-// src/pages/UserIndexPage.tsx — halaman ringkas: hanya merangkai hook + komponen
 import { useMemo, useState } from "react";
-import { Download, Menu, Plus, Search } from "lucide-react";
+import { Menu, Plus, Search } from "lucide-react";
 import type { Role, User } from "@shareit/shared";
 import { Sidebar } from "@/components/Sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useUsers } from "@/hooks/use-users";
-import { DeleteUserDialog } from "@/features/users/DeleteUserDialog";
+import { ConfirmDeleteDialog } from "@/components/ConfirmDeleteDialog";
 import { UserDetailPanel } from "@/features/users/UserDetailPanel";
 import { UserFormDialog } from "@/features/users/UserFormDialog";
 import { UserTable } from "@/features/users/UserTable";
-import { ROLE_FILTER_LABEL, SELECT_CONTENT, SELECT_ITEM, SELECT_TRIGGER, exportUsersCsv, getId } from "@/features/users/user-ui";
+import { ROLE_FILTER_LABEL, SELECT_CONTENT, SELECT_ITEM, SELECT_TRIGGER, getId } from "@/features/users/user-ui";
 import { cn } from "@/lib/utils";
 
 export default function UserIndexPage() {
@@ -43,7 +42,7 @@ export default function UserIndexPage() {
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} mobileOpen={mobileOpen} onMobileClose={() => setMobileOpen(false)} />
+      <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} mobileOpen={mobileOpen} onMobileClose={() => setMobileOpen(false)} activeMenu="User"/>
 
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-6">
         <header className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3">
@@ -72,7 +71,7 @@ export default function UserIndexPage() {
             </Select>
           </div>
           <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" onClick={() => exportUsersCsv(filtered)} disabled={loading || filtered.length === 0} className="h-11 gap-2 px-4 text-sm font-semibold"><Download className="size-4" aria-hidden />Ekspor</Button>
+            {/* <Button type="button" variant="outline" onClick={() => exportUsersCsv(filtered)} disabled={loading || filtered.length === 0} className="h-11 gap-2 px-4 text-sm font-semibold"><Download className="size-4" aria-hidden />Ekspor</Button> */}
             <Button type="button" onClick={() => openForm(null)} className="h-11 gap-2 px-4 text-sm font-bold"><Plus className="size-4" aria-hidden />Tambah Akun</Button>
           </div>
         </div>
@@ -92,8 +91,7 @@ export default function UserIndexPage() {
         </section>
 
         <UserFormDialog open={formOpen} editingUser={editing} onOpenChange={setFormOpen} onSubmit={(f) => save(editing, f)} />
-        <DeleteUserDialog target={deleteTarget} busy={deletingId !== null} onCancel={() => setDeleteTarget(null)}
-          onConfirm={async () => { if (deleteTarget) { await remove(deleteTarget); setDeleteTarget(null); } }} />
+        <ConfirmDeleteDialog open={!!deleteTarget} title="Hapus Akun" name={deleteTarget?.name} busy={deletingId !== null} onCancel={() => setDeleteTarget(null)} onConfirm={async () => { if (deleteTarget) { await remove(deleteTarget); setDeleteTarget(null); } }} />
       </div>
     </div>
   );

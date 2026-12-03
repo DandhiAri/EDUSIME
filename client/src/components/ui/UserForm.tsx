@@ -42,7 +42,6 @@ export default function UserForm() {
 
     try {
       setLoading(true);
-      console.log("Data dikirim:", parsed.data);
       await createUser(parsed.data);
       toast.success("User berhasil ditambahkan")
       setForm(initialForm);

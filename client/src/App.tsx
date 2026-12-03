@@ -1,8 +1,11 @@
+import { lazy } from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
-import Login from "@/section/login";
-import Dashboard from "@/section/admin/dashboard";
-import UserIndexPage from "./section/keanggotaan/users/user-index";
+
+const Login = lazy(() => import("@/section/login"));
+const Dashboard = lazy(() => import("@/section/admin/dashboard"));
+const UserIndexPage = lazy(() => import("./section/keanggotaan/users/user-index"));
+const StudentIndexPage = lazy(() => import("./section/keanggotaan/siswa/siswa-index"));
 
 function Protected() {
   const { user,initializing } = useAuth();
@@ -18,6 +21,7 @@ export default function App() {
           <Route element={<Protected />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/users" element={<UserIndexPage />} />
+            <Route path="/siswa" element={<StudentIndexPage/>}/>
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

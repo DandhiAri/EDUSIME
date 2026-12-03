@@ -10,9 +10,11 @@ export default class Students {
         public tanggal_lahir: Date,
         public tempat_lahir: string,
         public agama: string,
-        public no_hp: string, // masih mau di taruh di collection user atau students
+        public no_hp: string,
         public alamat: string,
         public userId: ObjectId,
         public classroomId: ObjectId,
+        public createdAt: Date = new Date(),
+        public updatedAt: Date = new Date()
     ) {}
 }

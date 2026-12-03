@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { createUser, deleteUser, getUserId, getUsers, updateUser } from "../controllers/userController";
-import { login, me } from "../controllers/authController";
-import { authenticate } from "../middleware/auth";
+// import { login, me } from "../controllers/authController";
+// import { authenticate } from "../middleware/auth";
 
 const router = Router();
 router.post("/create", createUser);
