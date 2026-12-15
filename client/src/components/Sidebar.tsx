@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import {
   BookOpen,
   CalendarCheck,
@@ -19,8 +18,8 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuGroup,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -82,10 +81,7 @@ interface SidebarProps {
   settingsHref?: string;
 }
 
-function findGroupByPathname(
-  navItems: NavItem[],
-  pathname: string,
-): string | null {
+function findGroupByPathname(navItems: NavItem[], pathname: string): string | null {
   for (const item of navItems) {
     if (item.items?.some((sub) => sub.href && pathname.startsWith(sub.href))) {
       return item.label;
@@ -129,7 +125,7 @@ function SidebarFooterAccount({
   };
 
   return (
-    <div className="mt-auto border-t pt-3">
+    <div className="mt-auto shrink-0 border-t pt-3">
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -137,7 +133,7 @@ function SidebarFooterAccount({
               type="button"
               aria-label="Menu akun"
               className={cn(
-                "flex w-full cursor-pointer items-center gap-2.5 rounded-xl p-2 text-left transition-colors hover:bg-muted",
+                "flex w-full cursor-pointer items-center gap-2.5 rounded-xl p-2 text-left hover:bg-muted",
                 collapsed && "justify-center px-0",
               )}
             />
@@ -226,7 +222,6 @@ function SidebarContent({
   onLogout?: () => void;
   settingsHref: string;
 }) {
-  const navigate = useNavigate();
   const { pathname } = useLocation();
   const [openGroups, setOpenGroups] = useState<string[]>(() => {
     const matched = findGroupByPathname(navItems, pathname);
@@ -253,7 +248,7 @@ function SidebarContent({
     <>
       <div
         className={cn(
-          "mb-4 flex items-center gap-2.5",
+          "mb-4 flex shrink-0 items-center gap-2.5",
           effectiveCollapsed && "flex-col",
         )}
       >
@@ -261,7 +256,9 @@ function SidebarContent({
           <GraduationCap className="size-6" aria-hidden />
         </span>
         {!effectiveCollapsed && (
-          <span className="text-[17px] font-extrabold">SIM Sekolah</span>
+          <span className="whitespace-nowrap text-[17px] font-extrabold">
+            SIM Sekolah
+          </span>
         )}
         {isMobile ? (
           <Button
@@ -284,73 +281,69 @@ function SidebarContent({
             className={cn("size-9", !collapsed && "ml-auto")}
           >
             <PanelLeftClose
-              className={cn(
-                "size-4 transition-transform",
-                collapsed && "rotate-180",
-              )}
+              className={cn("size-4", collapsed && "rotate-180")}
             />
           </Button>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1">
+      <nav className="flex flex-1 flex-col gap-1" aria-label="Navigasi utama">
         {navItems.map(({ label, icon: Icon, href, items }) => {
-          const isActive = activeMenu === label;
+          const isDirectActive = Boolean(
+            href && !items && pathname.startsWith(href),
+          );
+          const isGroupActive = activeMenu === label;
           const isOpen = openGroups.includes(label);
+
+          const itemCls = cn(
+            "flex h-11 w-full cursor-pointer items-center gap-3 whitespace-nowrap rounded-lg px-3 text-sm font-semibold hover:bg-muted",
+            effectiveCollapsed && "justify-center px-0",
+            (isDirectActive || isGroupActive) &&
+              "bg-accent text-accent-foreground shadow-[inset_3px_0_0_var(--primary)]",
+          );
 
           return (
             <div key={label}>
-              <button
-                type="button"
-                onClick={() => {
-                  if (items) {
-                    toggleGroup(label);
-                  } else if (isMobile) {
-                    if (href) navigate(href);
-                    if (isMobile) onMobileClose?.();
-                  }
-                }}
-                title={label}
-                aria-expanded={items ? isOpen : undefined}
-                className={cn(
-                  "flex h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-semibold hover:bg-muted",
-                  effectiveCollapsed && "justify-center px-0",
-                  isActive &&
-                    "bg-accent text-accent-foreground shadow-[inset_3px_0_0_var(--primary)]",
-                )}
-              >
-                <Icon className="size-[18px] shrink-0" aria-hidden />
-                {!effectiveCollapsed && (
-                  <>
-                    {href && !items ? (
-                      <Link
-                        to={href}
-                        onClick={() => isMobile && onMobileClose?.()}
-                        className="flex-1 text-left"
-                      >
-                        {label}
-                      </Link>
-                    ) : (
+              {items ? (
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(label)}
+                  title={label}
+                  aria-expanded={isOpen}
+                  className={itemCls}
+                >
+                  <Icon className="size-[18px] shrink-0" aria-hidden />
+                  {!effectiveCollapsed && (
+                    <>
                       <span className="flex-1 text-left">{label}</span>
-                    )}
-                    {items && (
                       <ChevronDown
-                        className={cn(
-                          "ml-auto size-4 transition-transform",
-                          isOpen && "rotate-180",
-                        )}
+                        className={cn("ml-auto size-4 shrink-0", isOpen && "rotate-180")}
                       />
-                    )}
-                  </>
-                )}
-              </button>
+                    </>
+                  )}
+                </button>
+              ) : (
+                <Link
+                  to={href ?? "/dashboard"}
+                  title={label}
+                  onClick={() => isMobile && onMobileClose?.()}
+                  className={itemCls}
+                >
+                  <Icon className="size-[18px] shrink-0" aria-hidden />
+                  {!effectiveCollapsed && (
+                    <span className="flex-1 text-left">{label}</span>
+                  )}
+                </Link>
+              )}
 
               {items && isOpen && !effectiveCollapsed && (
                 <div className="my-1 ml-5 flex flex-col border-l pl-3">
                   {items.map((sub) => {
-                    const subActive = sub.href && pathname.startsWith(sub.href);
+                    const subActive = Boolean(
+                      sub.href && pathname.startsWith(sub.href),
+                    );
                     const cls = cn(
-                      "rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
+                      "rounded-lg px-2.5 py-2 text-left text-[13px] font-medium whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground",
                       subActive &&
                         "bg-accent/70 font-semibold text-accent-foreground shadow-[inset_3px_0_0_var(--primary)]",
                     );
@@ -380,7 +373,7 @@ function SidebarContent({
             </div>
           );
         })}
-      </div>
+      </nav>
 
       <SidebarFooterAccount
         collapsed={effectiveCollapsed}
@@ -431,10 +424,11 @@ export function Sidebar({
   return (
     <>
       {/* Desktop / Tablet landscape (>= md) */}
-      <motion.aside
-        animate={{ width: collapsed ? 76 : 256 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
-        className="sticky top-0 hidden h-screen shrink-0 flex-col gap-1 overflow-y-auto border-r bg-card p-3 md:flex"
+      <aside
+        className={cn(
+          "sticky top-0 hidden h-screen shrink-0 flex-col gap-1 overflow-y-auto border-r bg-card p-3 md:flex",
+          collapsed ? "w-[76px]" : "w-64",
+        )}
       >
         <SidebarContent
           collapsed={collapsed}
@@ -445,46 +439,34 @@ export function Sidebar({
           onLogout={onLogout}
           settingsHref={settingsHref}
         />
-      </motion.aside>
+      </aside>
 
       {/* Mobile & Tablet (< md) Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-50 md:hidden"
+          role="dialog"
+          aria-modal="true"
+        >
           <div
-            className="fixed inset-0 z-50 md:hidden"
-            role="dialog"
-            aria-modal="true"
-          >
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
-              onClick={onMobileClose}
-              className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
+            onClick={onMobileClose}
+            className="fixed inset-0 bg-black/50"
+          />
+          <aside className="fixed inset-y-0 left-0 z-10 flex w-[272px] max-w-[85vw] flex-col gap-1 overflow-y-auto border-r bg-card p-3 shadow-2xl">
+            <SidebarContent
+              collapsed={false}
+              isMobile
+              onToggle={onToggle}
+              onMobileClose={onMobileClose}
+              activeMenu={resolvedActiveMenu}
+              navItems={navItems}
+              user={user}
+              onLogout={onLogout}
+              settingsHref={settingsHref}
             />
-            <motion.aside
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              className="fixed inset-y-0 left-0 z-10 flex w-[272px] max-w-[85vw] flex-col gap-1 overflow-y-auto border-r bg-card p-3 shadow-2xl"
-            >
-              <SidebarContent
-                collapsed={false}
-                isMobile
-                onToggle={onToggle}
-                onMobileClose={onMobileClose}
-                activeMenu={resolvedActiveMenu}
-                navItems={navItems}
-                user={user}
-                onLogout={onLogout}
-                settingsHref={settingsHref}
-              />
-            </motion.aside>
-          </div>
-        )}
-      </AnimatePresence>
+          </aside>
+        </div>
+      )}
     </>
   );
 }
