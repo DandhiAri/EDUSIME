@@ -14,5 +14,10 @@
     "@types/cookie-parser": "^1.4.10",
     "concurrently": "^9.0.0",
     "typescript": "^5.5.0"
+  },
+  "dependencies": {
+    "react-router": "^8.5.0",
+    "react-router-dom": "^7.18.4",
+    "shareit": "^0.1.3"
   }
 }
