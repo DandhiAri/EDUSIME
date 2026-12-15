@@ -2,10 +2,36 @@ import { ObjectId } from "mongodb";
 import { Request, Response } from "express";
 import { teachersRepository } from "../repositories/teachers.repository";
 import Teachers from "../models/teachers";
+import { createTeacherSchema,updateTeacherSchema } from "@shareit/shared";
+import type { Teacher as TeacherResponse } from "@shareit/shared";
+
+function toTeacherResponse(teacher: Teachers): TeacherResponse {
+    return {
+        _id: teacher._id.toString(),
+        nip: teacher.nip,
+        nik: teacher.nik,
+        name: teacher.name,
+        jenis_kelamin: teacher.jenis_kelamin as TeacherResponse["jenis_kelamin"],
+        no_hp: teacher.no_hp,
+        alamat: teacher.alamat,
+        userId: teacher.userId.toString(),
+        classroomId: teacher.classroomId?.toString() ?? "",
+    }
+}
+
+const toObjectId = (value?: string | null): ObjectId | null =>
+    value && ObjectId.isValid(value) ? new ObjectId(value) : null;
 
 export async function createTeacher(req: Request, res: Response) {
+    const parsed = createTeacherSchema.safeParse(req.body);
+    if (!parsed.success) {
+        return res.status(400).json({
+            message: "Data tidak valid",
+            details: parsed.error.flatten(),
+        });
+    }
     try {
-        const {nip, nik, name, jenis_kelamin, no_hp, alamat, userId} = req.body;
+        const {nip, nik, name, jenis_kelamin, no_hp, alamat, userId, classroomId} = parsed.data;
         const teacher = new Teachers(
             new ObjectId(),
             nip,
@@ -14,7 +40,8 @@ export async function createTeacher(req: Request, res: Response) {
             jenis_kelamin,
             no_hp,
             alamat,
-            userId
+            new ObjectId(userId),
+            classroomId ? new ObjectId(classroomId) : undefined,
         );
         await teachersRepository.create(teacher);
         res.status(201).json({
@@ -36,24 +63,26 @@ export async function getAllTeachers(req: Request, res: Response) {
 }
 
 export async function updateTeacher(req: Request, res: Response) {
-    try {
-        const {id} = req.params;
+    const {id} = req.params;
         if(!id || Array.isArray(id)) {
             return res.status(400).json({
                 message: "Invalid ID"
             })
         }
-        const { nip, nik, name, jenis_kelamin, no_hp, alamat, userId } = req.body;
-        const data: Partial<Teachers> = {
-            nip,
-            nik,
-            name,
-            jenis_kelamin,
-            no_hp,
-            alamat,
-            userId
+    const parsed = updateTeacherSchema.safeParse(req.body);
+    if (!parsed.success) {
+        return res.status(400).json({
+            message: "Data tidak valid",
+            details: parsed.error.flatten(),
+        })
+    }
+    try {
+        const { classroomId, ...rest } = parsed.data;
+        const payload: Partial<Teachers> = {
+            ...rest,
+            ...(classroomId && ObjectId.isValid(classroomId) ? { classroomId: toObjectId(classroomId) ?? undefined } : {}),
         };
-        const result = await teachersRepository.update(id, data);
+        const result = await teachersRepository.update(id, payload);
         if (result.matchedCount === 0) {
             return res.status(404).json({
                 message: "Teacher not found"

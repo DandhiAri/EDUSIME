@@ -7,8 +7,9 @@ export default class Teachers {
         public nik: string,
         public name: string,
         public jenis_kelamin: string,
-        public no_hp: string, // masih mau di taruh di collection user atau guru
+        public no_hp: string,
         public alamat: string,
-        public userId: ObjectId
+        public userId: ObjectId,
+        public classroomId?: ObjectId,
     ) {}
 }

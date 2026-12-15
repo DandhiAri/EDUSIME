@@ -33,7 +33,7 @@ export async function createStudent(req: Request, res: Response) {
         })
     }
     try {
-        const {nis, nisn, name, jenis_kelamin, no_hp, tanggal_lahir, tempat_lahir, agama, alamat, userId, classroomId} = req.body;
+        const {nis, nisn, name, jenis_kelamin, no_hp, tanggal_lahir, tempat_lahir, agama, alamat, userId, classroomId} = parsed.data;
         const student = new Students(
             new ObjectId(),
             nis,
@@ -45,8 +45,8 @@ export async function createStudent(req: Request, res: Response) {
             agama,
             no_hp,
             alamat,
-            userId,
-            classroomId
+            new ObjectId(userId),
+            new ObjectId(classroomId)
         );
         const result = await studentsRepository.create(student);
         res.status(201).json({
