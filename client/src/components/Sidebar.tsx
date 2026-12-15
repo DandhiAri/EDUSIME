@@ -4,22 +4,40 @@ import {
   BookOpen,
   CalendarCheck,
   ChevronDown,
+  ChevronsUpDown,
   GraduationCap,
   LayoutDashboard,
+  LogOut,
   PanelLeftClose,
+  Settings,
   Users,
   X,
   type LucideIcon,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { Link, useLocation, useNavigate } from "react-router";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 
 export interface NavItem {
   label: string;
   icon: LucideIcon;
   href?: string;
   items?: { label: string; href?: string }[];
+}
+
+export interface SidebarUser {
+  name?: string | null;
+  role?: string | null;
+  email?: string | null;
 }
 
 const DEFAULT_NAV: NavItem[] = [
@@ -42,7 +60,7 @@ const DEFAULT_NAV: NavItem[] = [
       { label: "User", href: "/users" },
       { label: "Siswa", href: "/siswa" },
       { label: "Guru", href: "/guru" },
-      { label: "Kelas", href: "/kelas"},
+      { label: "Kelas", href: "/kelas" },
     ],
   },
   {
@@ -59,6 +77,9 @@ interface SidebarProps {
   onMobileClose?: () => void;
   activeMenu?: string;
   navItems?: NavItem[];
+  user?: SidebarUser | null;
+  onLogout?: () => void;
+  settingsHref?: string;
 }
 
 function findGroupByPathname(
@@ -73,6 +94,117 @@ function findGroupByPathname(
   return null;
 }
 
+function getInitials(name?: string | null): string {
+  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "U";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function SidebarFooterAccount({
+  collapsed,
+  isMobile,
+  onMobileClose,
+  user,
+  onLogout,
+  settingsHref = "/settings",
+}: {
+  collapsed: boolean;
+  isMobile: boolean;
+  onMobileClose?: () => void;
+  user?: SidebarUser | null;
+  onLogout?: () => void;
+  settingsHref: string;
+}) {
+  const navigate = useNavigate();
+
+  const handleSettings = () => {
+    if (isMobile) onMobileClose?.();
+    navigate(settingsHref);
+  };
+
+  const handleLogout = () => {
+    if (isMobile) onMobileClose?.();
+    onLogout?.();
+  };
+
+  return (
+    <div className="mt-auto border-t pt-3">
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <button
+              type="button"
+              aria-label="Menu akun"
+              className={cn(
+                "flex w-full cursor-pointer items-center gap-2.5 rounded-xl p-2 text-left transition-colors hover:bg-muted",
+                collapsed && "justify-center px-0",
+              )}
+            />
+          }
+        >
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-foreground text-xs font-extrabold text-background">
+            {getInitials(user?.name)}
+          </span>
+
+          {!collapsed && (
+            <>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold leading-tight">
+                  {user?.name || "Pengguna"}
+                </p>
+                {user?.role && (
+                  <span className="mt-1 inline-block rounded-full bg-foreground px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-background">
+                    {user.role}
+                  </span>
+                )}
+              </div>
+              <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
+            </>
+          )}
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent
+          side={collapsed ? "right" : "top"}
+          align={collapsed ? "end" : "start"}
+          sideOffset={8}
+          className="w-56"
+        >
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="font-normal">
+              <p className="truncate text-sm font-bold">
+                {user?.name || "Pengguna"}
+              </p>
+              {user?.role && (
+                <p className="text-xs uppercase text-muted-foreground">
+                  {user.role}
+                </p>
+              )}
+            </DropdownMenuLabel>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onClick={handleSettings}
+            className="cursor-pointer gap-2"
+          >
+            <Settings className="size-4" />
+            <span>Settings</span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={handleLogout}
+            className="cursor-pointer gap-2"
+          >
+            <LogOut className="size-4" />
+            <span>Logout</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
 function SidebarContent({
   collapsed,
   isMobile = false,
@@ -80,6 +212,9 @@ function SidebarContent({
   onMobileClose,
   activeMenu,
   navItems,
+  user,
+  onLogout,
+  settingsHref,
 }: {
   collapsed: boolean;
   isMobile?: boolean;
@@ -87,6 +222,9 @@ function SidebarContent({
   onMobileClose?: () => void;
   activeMenu: string;
   navItems: NavItem[];
+  user?: SidebarUser | null;
+  onLogout?: () => void;
+  settingsHref: string;
 }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -104,11 +242,13 @@ function SidebarContent({
       );
     }
   }, [pathname, navItems]);
+
   const toggleGroup = (label: string) => {
     setOpenGroups((prev) =>
       prev.includes(label) ? prev.filter((g) => g !== label) : [...prev, label],
     );
   };
+
   return (
     <>
       <div
@@ -153,87 +293,103 @@ function SidebarContent({
         )}
       </div>
 
-      {navItems.map(({ label, icon: Icon, href, items }) => {
-        const isActive = activeMenu === label;
-        const isOpen = openGroups.includes(label);
+      <div className="flex flex-1 flex-col gap-1">
+        {navItems.map(({ label, icon: Icon, href, items }) => {
+          const isActive = activeMenu === label;
+          const isOpen = openGroups.includes(label);
 
-        return (
-          <div key={label}>
-            <button
-              type="button"
-              onClick={() => {
-                if (items) {
-                  toggleGroup(label);
-                } else if (isMobile) {
-                  if (href) navigate(href);
-                  if (isMobile) onMobileClose?.();
-                }
-              }}
-              title={label}
-              aria-expanded={items ? isOpen : undefined}
-              className={cn(
-                "flex h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-semibold hover:bg-muted",
-                effectiveCollapsed && "justify-center px-0",
-                isActive &&
-                  "bg-accent text-accent-foreground shadow-[inset_3px_0_0_var(--primary)]",
-              )}
-            >
-              <Icon className="size-[18px] shrink-0" aria-hidden />
-              {!effectiveCollapsed && (
-                <>
-                  {href && !items ? (
-                    <Link
-                      to={href}
-                      onClick={() => isMobile && onMobileClose?.()}
-                      className="flex-1 text-left"
-                    >
-                      {label}
-                    </Link>
-                  ) : (
-                    <span className="flex-1 text-left">{label}</span>
-                  )}
-                  {items && (
-                    <ChevronDown
-                      className={cn(
-                        "ml-auto size-4 transition-transform",
-                        isOpen && "rotate-180",
-                      )}
-                    />
-                  )}
-                </>
-              )}
-            </button>
-
-            {items && isOpen && !effectiveCollapsed && (
-              <div className="my-1 ml-5 flex flex-col border-l pl-3">
-                {items.map((sub) => {
-                  const subActive = sub.href && pathname.startsWith(sub.href);
-                  const cls = cn(
-                    "rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
-                    subActive &&
-                      "bg-accent/70 font-semibold text-accent-foreground shadow-[inset_3px_0_0_var(--primary)]",
-                  );
-                  if(!sub.href) {
-                    return (
-                      <span key={sub.label} className={cn(cls, "cursor-default, opacity-70")}>{sub.label}</span>
-                    );
+          return (
+            <div key={label}>
+              <button
+                type="button"
+                onClick={() => {
+                  if (items) {
+                    toggleGroup(label);
+                  } else if (isMobile) {
+                    if (href) navigate(href);
+                    if (isMobile) onMobileClose?.();
                   }
-                  return (
-                    <Link
-                      key={sub.label}
-                      to={sub.href}
-                      onClick={() => isMobile && onMobileClose?.()}
-                      className={cls}
-                    >
-                      {sub.label}
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        );
-      })}
+                }}
+                title={label}
+                aria-expanded={items ? isOpen : undefined}
+                className={cn(
+                  "flex h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-semibold hover:bg-muted",
+                  effectiveCollapsed && "justify-center px-0",
+                  isActive &&
+                    "bg-accent text-accent-foreground shadow-[inset_3px_0_0_var(--primary)]",
+                )}
+              >
+                <Icon className="size-[18px] shrink-0" aria-hidden />
+                {!effectiveCollapsed && (
+                  <>
+                    {href && !items ? (
+                      <Link
+                        to={href}
+                        onClick={() => isMobile && onMobileClose?.()}
+                        className="flex-1 text-left"
+                      >
+                        {label}
+                      </Link>
+                    ) : (
+                      <span className="flex-1 text-left">{label}</span>
+                    )}
+                    {items && (
+                      <ChevronDown
+                        className={cn(
+                          "ml-auto size-4 transition-transform",
+                          isOpen && "rotate-180",
+                        )}
+                      />
+                    )}
+                  </>
+                )}
+              </button>
+
+              {items && isOpen && !effectiveCollapsed && (
+                <div className="my-1 ml-5 flex flex-col border-l pl-3">
+                  {items.map((sub) => {
+                    const subActive = sub.href && pathname.startsWith(sub.href);
+                    const cls = cn(
+                      "rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
+                      subActive &&
+                        "bg-accent/70 font-semibold text-accent-foreground shadow-[inset_3px_0_0_var(--primary)]",
+                    );
+                    if (!sub.href) {
+                      return (
+                        <span
+                          key={sub.label}
+                          className={cn(cls, "cursor-default opacity-70")}
+                        >
+                          {sub.label}
+                        </span>
+                      );
+                    }
+                    return (
+                      <Link
+                        key={sub.label}
+                        to={sub.href}
+                        onClick={() => isMobile && onMobileClose?.()}
+                        className={cls}
+                      >
+                        {sub.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <SidebarFooterAccount
+        collapsed={effectiveCollapsed}
+        isMobile={isMobile}
+        onMobileClose={onMobileClose}
+        user={user}
+        onLogout={onLogout}
+        settingsHref={settingsHref}
+      />
     </>
   );
 }
@@ -245,6 +401,9 @@ export function Sidebar({
   onMobileClose,
   activeMenu = "Dashboard",
   navItems = DEFAULT_NAV,
+  user,
+  onLogout,
+  settingsHref = "/settings",
 }: SidebarProps) {
   const { pathname } = useLocation();
   const resolvedActiveMenu =
@@ -259,6 +418,7 @@ export function Sidebar({
       return false;
     })?.label ??
     "Dashboard";
+
   useEffect(() => {
     if (!mobileOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -281,6 +441,9 @@ export function Sidebar({
           onToggle={onToggle}
           activeMenu={resolvedActiveMenu}
           navItems={navItems}
+          user={user}
+          onLogout={onLogout}
+          settingsHref={settingsHref}
         />
       </motion.aside>
 
@@ -314,6 +477,9 @@ export function Sidebar({
                 onMobileClose={onMobileClose}
                 activeMenu={resolvedActiveMenu}
                 navItems={navItems}
+                user={user}
+                onLogout={onLogout}
+                settingsHref={settingsHref}
               />
             </motion.aside>
           </div>

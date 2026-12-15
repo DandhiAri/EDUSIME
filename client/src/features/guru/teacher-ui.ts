@@ -53,7 +53,7 @@ export const toPayload = (f: TeacherForm) => {
     no_hp: trimStr(f.no_hp),
     alamat: trimStr(f.alamat),
     userId: trimStr(f.userId),
-    classroomId: (classroomId ?? {}),
+    classroomId: (classroomId ?? null),
   };
 };
 

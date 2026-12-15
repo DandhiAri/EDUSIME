@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const createTeacherSchema = z.object({
     userId: z.string().min(1),
-    classroomId: z.string(),
+    classroomId: z.string().optional(),
     nip: z.string().length(18).regex(/^\d+$/,"NIP harus angka"),
     nik: z.string().length(16).regex(/^\d+$/,"NIK harus angka"),
     name: z.string().min(1),

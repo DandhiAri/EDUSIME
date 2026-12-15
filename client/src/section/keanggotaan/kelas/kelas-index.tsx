@@ -14,6 +14,7 @@ import {
 } from "@/features/kelas/classroom-ui";
 import { useClassrooms } from "@/hooks/use-classroom";
 import { ConfirmDeleteDialog } from "#components/ConfirmDeleteDialog";
+import { useAuth } from "@/context/AuthContext";
 
 export default function ClassroomIndexPage() {
   const {
@@ -34,6 +35,7 @@ export default function ClassroomIndexPage() {
   const [editing, setEditing] = useState<Classroom | null>(null);
   const [feedback, setFeedback] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<Classroom | null>(null);
+  const { user,logout } = useAuth();
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -101,6 +103,9 @@ export default function ClassroomIndexPage() {
         onToggle={() => setCollapsed((c) => !c)}
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
+        user={user}
+        onLogout={logout}
+        settingsHref="/settings"
       />
 
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-6">

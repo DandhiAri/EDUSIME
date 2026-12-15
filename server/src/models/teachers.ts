@@ -10,6 +10,6 @@ export default class Teachers {
         public no_hp: string,
         public alamat: string,
         public userId: ObjectId,
-        public classroomId?: ObjectId,
+        public classroomId?: ObjectId | null,
     ) {}
 }

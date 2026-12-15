@@ -14,6 +14,7 @@ import { exportTeachersCsv, GENDERS, type TeacherForm } from "@/features/guru/te
 import { getErrMsg, SELECT_CONTENT, SELECT_ITEM, SELECT_TRIGGER } from "@/features/users/user-ui";
 import { useTeachers } from "@/hooks/use-teacher";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
 
 const ALL = "all";
 
@@ -41,6 +42,7 @@ export default function TeacherIndexPage() {
   const [editing, setEditing] = useState<Teacher | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Teacher | null>(null);
   const [feedback, setFeedback] = useState("");
+  const { user,logout } = useAuth();
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -107,6 +109,9 @@ export default function TeacherIndexPage() {
         onToggle={() => setCollapsed((c) => !c)}
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
+        user={user}
+        onLogout={logout}
+        settingsHref="/settings"
       />
 
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 sm:p-6">

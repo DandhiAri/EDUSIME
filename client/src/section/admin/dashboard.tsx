@@ -49,6 +49,9 @@ export default function Dashboard() {
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
         activeMenu="Dashboard"
+        user={user}
+        onLogout={logout}
+        settingsHref="/settings"
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -87,21 +90,6 @@ export default function Dashboard() {
               ) : (
                 <Moon className="size-5" />
               )}
-            </Button>
-            <div className="hidden text-right sm:block">
-              <p className="text-sm font-bold">{user?.name}</p>
-              <span className="rounded-full bg-foreground px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-background">
-                {user?.role}
-              </span>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={logout}
-              aria-label="Keluar"
-            >
-              <LogOut className="size-5" />
             </Button>
           </div>
 

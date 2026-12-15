@@ -41,7 +41,7 @@ export async function createTeacher(req: Request, res: Response) {
             no_hp,
             alamat,
             new ObjectId(userId),
-            classroomId ? new ObjectId(classroomId) : undefined,
+            toObjectId(classroomId),
         );
         await teachersRepository.create(teacher);
         res.status(201).json({
@@ -80,7 +80,7 @@ export async function updateTeacher(req: Request, res: Response) {
         const { classroomId, ...rest } = parsed.data;
         const payload: Partial<Teachers> = {
             ...rest,
-            ...(classroomId && ObjectId.isValid(classroomId) ? { classroomId: toObjectId(classroomId) ?? undefined } : {}),
+            ...(classroomId !== undefined ? { classroomId: toObjectId(classroomId) ?? undefined } : {}),
         };
         const result = await teachersRepository.update(id, payload);
         if (result.matchedCount === 0) {
