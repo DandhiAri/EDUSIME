@@ -103,6 +103,7 @@ export default function StudentIndexPage() {
         onToggle={() => setCollapsed((c) => !c)}
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
+        user={user}
         onLogout={logout}
         settingsHref="/settings"
       />
@@ -198,7 +199,7 @@ export default function StudentIndexPage() {
             </Select>
           </div>
           <div className="flex items-center gap-2">
-            <Button
+            {/* <Button
               type="button"
               variant="outline"
               onClick={() => exportStudentsCsv(filtered, classNameOf)}
@@ -207,11 +208,11 @@ export default function StudentIndexPage() {
             >
               <Download className="size-4" aria-hidden />
               Ekspor
-            </Button>
+            </Button> */}
             <Button
               type="button"
               onClick={() => openForm(null)}
-              className="h-11 gap-2 px-4 text-sm font-bold"
+              className="h-11 gap-2 px-4 text-sm font-bold rounded-lg"
             >
               <Plus className="size-4" aria-hidden />
               Tambah Siswa

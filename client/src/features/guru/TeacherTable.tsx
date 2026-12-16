@@ -97,7 +97,7 @@ export function TeacherTable({
                   <TableCell className="whitespace-nowrap text-sm">{waliLabel}</TableCell>
                   <TableCell className="whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex items-center gap-1.5">
-                      <IconBtn label="Edit" onClick={() => onEdit(t)}>
+                      <IconBtn label="Edit" onClick={() => onEdit(t)} className={"rounded-lg"}>
                         <Pencil className="size-4" />
                       </IconBtn>
                       <IconBtn

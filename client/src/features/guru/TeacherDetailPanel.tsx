@@ -60,7 +60,7 @@ export function TeacherDetailPanel({
         </div>
 
         <div className="flex items-center gap-1.5">
-          <Button type="button" variant="outline" size="sm" onClick={() => onEdit(teacher)} className="gap-1.5">
+          <Button type="button" variant="outline" size="sm" onClick={() => onEdit(teacher)} className="gap-1.5 rounded-lg">
             <Pencil className="size-3.5" />
             Edit
           </Button>

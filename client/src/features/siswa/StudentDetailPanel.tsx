@@ -59,7 +59,7 @@ export function StudentDetailPanel({ student, loading, deletingId, className, ac
         </dl>
       </div>
       <div className="flex items-center gap-2.5 border-t pt-4">
-        <Button type="button" variant="outline" className="h-11 flex-1 gap-2 font-semibold" onClick={() => onEdit(student)}><Pencil className="size-4" aria-hidden />Ubah</Button>
+        <Button type="button" variant="outline" className="h-11 flex-1 gap-2 font-semibold rounded-lg" onClick={() => onEdit(student)}><Pencil className="size-4" aria-hidden />Ubah</Button>
         <Button type="button" variant="outline" disabled={deletingId === student._id} onClick={() => onDelete(student)} className={cn("h-11 flex-1 gap-2 font-semibold", DANGER_BTN)}><Trash2 className="size-4" aria-hidden />Hapus</Button>
       </div>
     </div>

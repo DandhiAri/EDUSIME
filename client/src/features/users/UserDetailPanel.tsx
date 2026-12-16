@@ -51,7 +51,7 @@ export function UserDetailPanel({ user, loading, deletingId, onEdit, onDelete }:
         </dl>
       </div>
       <div className="flex items-center gap-2.5 border-t pt-4">
-        <Button type="button" variant="outline" className="h-11 flex-1 gap-2 font-semibold" onClick={() => onEdit(user)}>
+        <Button type="button" variant="outline" className="h-11 flex-1 gap-2 font-semibold rounded-lg" onClick={() => onEdit(user)}>
           <Pencil className="size-4" aria-hidden />Ubah
         </Button>
         <Button type="button" variant="outline" disabled={deletingId === getId(user)} onClick={() => onDelete(user)} className={cn("h-11 flex-1 gap-2 font-semibold", DANGER_BTN)}>
