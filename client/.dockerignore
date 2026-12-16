@@ -1,0 +1,23 @@
+#Dependencies
+node_modules
+
+#Build Outputs
+dist
+build
+
+#Environment Variables
+.env
+.env.*
+
+#Logs
+*.log
+
+#IDE
+.vscode
+.idea
+
+# OS
+.DS_Store
+
+# Testing
+coverage
