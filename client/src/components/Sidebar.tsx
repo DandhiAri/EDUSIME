@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   CalendarCheck,
@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router";
+import type { Role } from "@shareit/shared";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -26,11 +27,18 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
+export interface NavSubItem {
+  label: string;
+  href?: string;
+  roles?: Role[];
+}
+
 export interface NavItem {
   label: string;
   icon: LucideIcon;
   href?: string;
-  items?: { label: string; href?: string }[];
+  roles?: Role[];
+  items?: NavSubItem[];
 }
 
 export interface SidebarUser {
@@ -45,29 +53,99 @@ const DEFAULT_NAV: NavItem[] = [
     label: "Akademik",
     icon: BookOpen,
     items: [
-      { label: "Tahun Ajaran" },
-      { label: "Mata Pelajaran" },
+      { label: "Tahun Ajaran", roles: ["admin"] },
+      { label: "Mata Pelajaran", roles: ["admin"] },
       { label: "Jadwal Pelajaran" },
       { label: "Nilai Rapor" },
-      { label: "Nilai (Tugas, Ulangan, UTS, UAS)" },
+      { label: "Rekap Nilai", roles: ["admin", "guru"] },
     ],
   },
   {
     label: "Keanggotaan",
     icon: Users,
     items: [
-      { label: "User", href: "/users" },
-      { label: "Siswa", href: "/siswa" },
-      { label: "Guru", href: "/guru" },
-      { label: "Kelas", href: "/kelas" },
+      { label: "User", href: "/users", roles: ["admin"] },
+      { label: "Siswa", href: "/siswa", roles: ["admin","guru"] },
+      { label: "Guru", href: "/guru", roles: ["admin"] },
+      { label: "Kelas", href: "/kelas", roles: ["admin"] },
     ],
   },
   {
     label: "Presensi",
     icon: CalendarCheck,
-    items: [{ label: "Presensi Siswa" }, { label: "Catatan Presensi" }],
+    items: [
+      { label: "Presensi Siswa" },
+      { label: "Catatan Presensi", roles: ["admin", "guru"] },
+    ],
   },
 ];
+
+const DEFAULT_ROLE_RULES: Record<
+  Role,
+  { hiddenGroups?: string[]; hiddenSubItems?: string[] }
+> = {
+  admin: {},
+  guru: {
+    hiddenSubItems: ["Tahun Ajaran", "Mata Pelajaran","User","Guru","Kelas"],
+  },
+  siswa: {
+    hiddenGroups: ["Keanggotaan"],
+    hiddenSubItems: [
+      "Tahun Ajaran",
+      "Mata Pelajaran",
+      "Rekap Nilai",
+      "Catatan Presensi",
+    ],
+  },
+};
+
+export function filterNavItemsByRole(
+  items: NavItem[],
+  role?: string | null,
+): NavItem[] {
+  const normalizedRole = (role ?? "").toLowerCase() as Role | "";
+
+  return items.reduce<NavItem[]>((acc, item) => {
+    if (item.roles && item.roles.length > 0) {
+      if (!normalizedRole || !item.roles.includes(normalizedRole)) {
+        return acc;
+      }
+    } else if (normalizedRole && normalizedRole in DEFAULT_ROLE_RULES) {
+      const rule = DEFAULT_ROLE_RULES[normalizedRole];
+      if (rule.hiddenGroups?.includes(item.label)) {
+        return acc;
+      }
+    }
+
+    if (item.items && item.items.length > 0) {
+      const filteredSubItems = item.items.filter((sub) => {
+        if (sub.roles && sub.roles.length > 0) {
+          return Boolean(normalizedRole && sub.roles.includes(normalizedRole));
+        }
+        if (normalizedRole && normalizedRole in DEFAULT_ROLE_RULES) {
+          const rule = DEFAULT_ROLE_RULES[normalizedRole];
+          if (rule.hiddenSubItems?.includes(sub.label)) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      if (filteredSubItems.length === 0 && !item.href) {
+        return acc;
+      }
+
+      acc.push({
+        ...item,
+        items: filteredSubItems,
+      });
+      return acc;
+    }
+
+    acc.push(item);
+    return acc;
+  }, []);
+}
 
 interface SidebarProps {
   collapsed: boolean;
@@ -164,7 +242,7 @@ function SidebarFooterAccount({
           side={collapsed ? "right" : "top"}
           align={collapsed ? "end" : "start"}
           sideOffset={8}
-          className="w-56"
+          className="w-56 rounded-lg"
         >
           <DropdownMenuGroup>
             <DropdownMenuLabel className="font-normal">
@@ -399,9 +477,14 @@ export function Sidebar({
   settingsHref = "/settings",
 }: SidebarProps) {
   const { pathname } = useLocation();
+  const visibleNavItems = useMemo(
+    () => filterNavItemsByRole(navItems, user?.role),
+    [navItems, user?.role],
+  );
+
   const resolvedActiveMenu =
     activeMenu ??
-    navItems.find((item) => {
+    visibleNavItems.find((item) => {
       if (item.href && pathname.startsWith(item.href)) return true;
       if (item.items) {
         return item.items.some(
@@ -434,7 +517,7 @@ export function Sidebar({
           collapsed={collapsed}
           onToggle={onToggle}
           activeMenu={resolvedActiveMenu}
-          navItems={navItems}
+          navItems={visibleNavItems}
           user={user}
           onLogout={onLogout}
           settingsHref={settingsHref}
@@ -459,7 +542,7 @@ export function Sidebar({
               onToggle={onToggle}
               onMobileClose={onMobileClose}
               activeMenu={resolvedActiveMenu}
-              navItems={navItems}
+              navItems={visibleNavItems}
               user={user}
               onLogout={onLogout}
               settingsHref={settingsHref}

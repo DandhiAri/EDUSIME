@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { TeacherRow } from "./teacher-ui";
 
 const TH = "text-[11px] uppercase tracking-wider whitespace-nowrap";
-const HEAD = ["Nama / NIP", "NIK", "Jenis Kelamin", "No. HP", "Wali Kelas"];
+const HEAD = ["Guru", "Jenis Kelamin", "Wali Kelas", "No. HP"];
 
 interface Props {
   teachers: TeacherRow[];
@@ -58,14 +58,15 @@ export function TeacherTable({
             <TableRow>
               <TableCell colSpan={span} className="py-10 text-center text-muted-foreground">
                 <span className="inline-flex items-center gap-2">
-                  <Loader2 className="size-4 animate-spin" /> Memuat data...
+                  <Loader2 className="size-4 animate-spin" />
+                  Memuat data guru…
                 </span>
               </TableCell>
             </TableRow>
           ) : teachers.length === 0 ? (
             <TableRow>
               <TableCell colSpan={span} className="py-8 text-center text-muted-foreground">
-                Tidak ada data guru yang cocok dengan filter.
+                Tidak ada guru yang cocok dengan filter.
               </TableCell>
             </TableRow>
           ) : (
@@ -87,24 +88,33 @@ export function TeacherTable({
                       </span>
                       <div>
                         <p className="font-bold">{t.name}</p>
-                        <p className="text-xs text-muted-foreground">NIP: {t.nip || "-"}</p>
+                        <p className="text-xs tabular-nums text-muted-foreground">NIP {t.nip || "-"}</p>
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-sm">{t.nik || "-"}</TableCell>
-                  <TableCell className="whitespace-nowrap text-sm">{t.jenis_kelamin || "-"}</TableCell>
-                  <TableCell className="whitespace-nowrap text-sm">{t.no_hp || "-"}</TableCell>
-                  <TableCell className="whitespace-nowrap text-sm">{waliLabel}</TableCell>
+                  <TableCell className="whitespace-nowrap">{t.jenis_kelamin || "-"}</TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {t.classroomId ? (
+                      <span className="inline-block rounded-full border border-primary/30 bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
+                        {waliLabel}
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground">-</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap tabular-nums text-muted-foreground">
+                    {t.no_hp || "-"}
+                  </TableCell>
                   <TableCell className="whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex items-center gap-1.5">
-                      <IconBtn label="Edit" onClick={() => onEdit(t)} className={"rounded-lg"}>
+                      <IconBtn label={`Ubah ${t.name}`} onClick={() => onEdit(t)} className={"rounded-lg"}>
                         <Pencil className="size-4" />
                       </IconBtn>
                       <IconBtn
-                        label="Hapus"
+                        label={`Hapus ${t.name}`}
                         onClick={() => onDelete(t)}
-                        className={DANGER_BTN}
                         disabled={deletingId === t._id}
+                        className={DANGER_BTN}
                       >
                         <Trash2 className="size-4" />
                       </IconBtn>

@@ -113,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (identifier: string, password: string, remember = true) => {
       const data = await loginApi({ email: identifier, password }, remember);
-      markSessionActive();
+      markSessionActive(remember);
       setUser(data?.user ?? null);
       setInitializing(false);
     },

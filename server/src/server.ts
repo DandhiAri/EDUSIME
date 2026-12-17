@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 import { connectDatabase } from "./config/database";
 import { connectRedis } from "./config/redis";
 import apiRoutes from "./routing/api"
+import { teachersRepository } from "./repositories/teachers.repository.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -31,6 +32,7 @@ app.use("/api", apiRoutes)
 
 async function startServer(): Promise<void> {
   await connectDatabase();
+  await teachersRepository.ensureIndexes();
   await connectRedis();
   app.listen(PORT, () => {
     console.log(

@@ -109,6 +109,7 @@ export default function TeacherIndexPage() {
         onToggle={() => setCollapsed((c) => !c)}
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
+        activeMenu="Guru"
         user={user}
         onLogout={logout}
         settingsHref="/settings"

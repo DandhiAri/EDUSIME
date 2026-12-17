@@ -103,6 +103,7 @@ export default function StudentIndexPage() {
         onToggle={() => setCollapsed((c) => !c)}
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
+        activeMenu="Siswa"
         user={user}
         onLogout={logout}
         settingsHref="/settings"

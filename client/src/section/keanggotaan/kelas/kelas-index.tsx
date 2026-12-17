@@ -103,6 +103,7 @@ export default function ClassroomIndexPage() {
         onToggle={() => setCollapsed((c) => !c)}
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
+        activeMenu="Kelas"
         user={user}
         onLogout={logout}
         settingsHref="/settings"
