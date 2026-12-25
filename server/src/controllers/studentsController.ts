@@ -34,6 +34,14 @@ export async function createStudent(req: Request, res: Response) {
     }
     try {
         const {nis, nisn, name, jenis_kelamin, no_hp, tanggal_lahir, tempat_lahir, agama, alamat, userId, classroomId} = parsed.data;
+        const existingNis = await studentsRepository.findIdByNis(nis);
+        const existingNisn = await studentsRepository.findIdByNi(nisn);
+        if (existingNis) {
+            return res.status(409).json({message: "NIS sudah terdaftar"})
+        }
+        if (existingNisn) {
+            return res.status(409).json({message: "NIS sudah terdaftar"})
+        }
         const student = new Students(
             new ObjectId(),
             nis,
@@ -54,6 +62,16 @@ export async function createStudent(req: Request, res: Response) {
             studentId: result.insertedId
         });
     } catch (error) {
+        const mongoError = error as { code?: number; keyPattern?: Record<string, number> };
+        if (mongoError?.code === 11000) {
+            if (mongoError.keyPattern?.nis) {
+                return res.status(409).json({ message: "NIS sudah terdaftar" });
+            }
+            if (mongoError.keyPattern?.nisn) {
+                return res.status(409).json({ message: "NISN sudah terdaftar" });
+            }
+            return res.status(409).json({ message: "NIS atau NISN sudah terdaftar" });
+        }
         res.status(500).json({
             message: "Error creating student"
         });
@@ -86,9 +104,23 @@ export async function updateStudent(req: Request, res: Response) {
         })
     }
     try {
-        const { classroomId, userId, ...studentUpdates } = parsed.data;
+        const { nis,nisn,classroomId, userId, ...studentUpdates } = parsed.data;
+        if (nis !== undefined) {
+            const existingNis = await studentsRepository.findByNis(nis, id);
+            if (existingNis) {
+                return res.status(409).json({ message: "NIS sudah terdaftar" });
+            }
+        }
+        if (nisn !== undefined) {
+            const existingNisn = await studentsRepository.findByNisn(nis, id);
+            if (existingNisn) {
+                return res.status(409).json({ message: "NISN sudah terdaftar" });
+            }
+        }
         const result = await studentsRepository.update(id, {
             ...studentUpdates,
+            ...(nis !== undefined ? { nis } : {}),
+            ...(nisn !== undefined ? { nisn } : {}),
             ...(classroomId !== undefined ? { classroomId: new ObjectId(classroomId) } : {}),
             ...(userId !== undefined ? { userId: new ObjectId(userId) } : {}),
             updatedAt: new Date(),

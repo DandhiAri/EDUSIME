@@ -32,6 +32,14 @@ export async function createTeacher(req: Request, res: Response) {
     }
     try {
         const {nip, nik, name, jenis_kelamin, no_hp, alamat, userId, classroomId} = parsed.data;
+        const existingNip = await teachersRepository.findByNip(nip);
+        const existingNik = await teachersRepository.findByNik(nik);
+        if (existingNip) {
+            return res.status(409).json({message : "NIP telah terdaftar"})
+        }
+        if (existingNik) {
+            return res.status(409).json({message : "NIK telah terdaftar"})
+        }
         const teacher = new Teachers(
             new ObjectId(),
             nip,
@@ -49,6 +57,16 @@ export async function createTeacher(req: Request, res: Response) {
             teacherId: teacher._id
         });
     } catch (error) {
+        const mongoError = error as { code?: number; keyPattern?: Record<string, number> };
+        if (mongoError?.code === 11000) {
+            if (mongoError.keyPattern?.nip) {
+                return res.status(409).json({ message: "NIP sudah terdaftar" });
+            }
+            if (mongoError.keyPattern?.nik) {
+                return res.status(409).json({ message: "NIK sudah terdaftar" });
+            }
+            return res.status(409).json({ message: "NIP atau NIK sudah terdaftar" });
+        }
         res.status(500).json({ message: "Error creating teacher" });
     }
 }
@@ -77,9 +95,24 @@ export async function updateTeacher(req: Request, res: Response) {
         })
     }
     try {
-        const { classroomId, ...rest } = parsed.data;
+        const { nip,nik,classroomId, ...rest } = parsed.data;
+        if (nip !== undefined) {
+            const existingNip = await teachersRepository.findByNip(nip, id);
+            if (existingNip) {
+                return res.status(409).json({ message: "NIP sudah terdaftar" });
+            }
+        }
+
+        if (nik !== undefined) {
+            const existingNik = await teachersRepository.findByNik(nik, id);
+            if (existingNik) {
+                return res.status(409).json({ message: "NIK sudah terdaftar" });
+            }
+        }
         const payload: Partial<Teachers> = {
             ...rest,
+            ...(nip !== undefined ? { nip } : {}),
+            ...(nik !== undefined ? { nik } : {}),
             ...(classroomId !== undefined ? { classroomId: toObjectId(classroomId) ?? undefined } : {}),
         };
         const result = await teachersRepository.update(id, payload);

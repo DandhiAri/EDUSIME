@@ -59,7 +59,7 @@ export function StudentTable({ students, loading, activeId, deletingId, classNam
                   <TableCell className="whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex items-center gap-1.5">
                       {/* <IconBtn label={`Lihat detail ${s.name}`} onClick={() => onSelect(s._id)}><Eye className="size-4" /></IconBtn> */}
-                      <IconBtn label={`Ubah ${s.name}`} onClick={() => onEdit(s)}><Pencil className="size-4" /></IconBtn>
+                      <IconBtn label={`Ubah ${s.name}`} onClick={() => onEdit(s)} className={"rounded-lg"}><Pencil className="size-4" /></IconBtn>
                       <IconBtn label={`Hapus ${s.name}`} onClick={() => onDelete(s)} disabled={deletingId === s._id} className={DANGER_BTN}><Trash2 className="size-4" /></IconBtn>
                     </div>
                   </TableCell>

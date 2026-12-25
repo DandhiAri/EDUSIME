@@ -109,6 +109,7 @@ export default function TeacherIndexPage() {
         onToggle={() => setCollapsed((c) => !c)}
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
+        activeMenu="Guru"
         user={user}
         onLogout={logout}
         settingsHref="/settings"
@@ -184,7 +185,7 @@ export default function TeacherIndexPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Button
+            {/* <Button
               type="button"
               variant="outline"
               onClick={() => exportTeachersCsv(filtered, accountOf, classNameOf)}
@@ -193,8 +194,8 @@ export default function TeacherIndexPage() {
             >
               <Download className="size-4" aria-hidden />
               Ekspor
-            </Button>
-            <Button type="button" onClick={() => openForm(null)} className="h-11 gap-2 px-4 text-sm font-bold">
+            </Button> */}
+            <Button type="button" onClick={() => openForm(null)} className="h-11 gap-2 px-4 text-sm font-bold rounded-lg">
               <Plus className="size-4" aria-hidden />
               Tambah Guru
             </Button>

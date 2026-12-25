@@ -103,6 +103,7 @@ export default function ClassroomIndexPage() {
         onToggle={() => setCollapsed((c) => !c)}
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
+        activeMenu="Kelas"
         user={user}
         onLogout={logout}
         settingsHref="/settings"
@@ -162,7 +163,7 @@ export default function ClassroomIndexPage() {
           <Button
             type="button"
             onClick={openCreate}
-            className="h-11 gap-2 px-4 text-sm font-bold"
+            className="h-11 gap-2 px-4 text-sm font-bold rounded-lg"
           >
             <Plus className="size-4" aria-hidden />
             Tambah Kelas

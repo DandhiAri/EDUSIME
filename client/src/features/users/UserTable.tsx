@@ -62,7 +62,7 @@ export function UserTable({ users, loading, activeId, deletingId, onSelect, onEd
                   <TableCell className="whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="inline-flex items-center gap-1.5">
                       {/* <IconBtn label={`Lihat detail ${u.name}`} onClick={() => onSelect(id)}><Eye className="size-4" /></IconBtn> */}
-                      <IconBtn label={`Ubah ${u.name}`} onClick={() => onEdit(u)}><Pencil className="size-4" /></IconBtn>
+                      <IconBtn label={`Ubah ${u.name}`} onClick={() => onEdit(u)} className={"rounded-lg"}><Pencil className="size-4" /></IconBtn>
                       <IconBtn label={`Hapus ${u.name}`} onClick={() => onDelete(u)} disabled={deletingId === id} className={DANGER_BTN}><Trash2 className="size-4" /></IconBtn>
                     </div>
                   </TableCell>

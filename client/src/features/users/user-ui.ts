@@ -23,7 +23,7 @@ export const ROLE_FILTER_LABEL: Record<"all" | Role, string> = { all: "Semua rol
 export const SELECT_TRIGGER = "h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm shadow-none dark:bg-card";
 export const SELECT_CONTENT = "rounded-xl border bg-card p-1 shadow-xl";
 export const SELECT_ITEM = "min-h-10 rounded-lg px-3 text-sm";
-export const DANGER_BTN = "border-destructive/40 bg-destructive/10 text-destructive-text hover:bg-destructive/20 hover:text-destructive-text";
+export const DANGER_BTN = "border-destructive/40 bg-destructive/10 text-destructive-text hover:bg-destructive/20 hover:text-destructive-text rounded-lg rounded-lg";
 
 export const getId = (u: Partial<UserWithId>) => u._id ?? u.id ?? "";
 

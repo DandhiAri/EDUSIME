@@ -51,7 +51,7 @@ export function ClassroomTable({ classrooms, loading, activeId, deletingId, onSe
                                     </TableCell>
                                     <TableCell className="whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
                                         <div className="inline-flex items-center gap-1.5">
-                                            <IconBtn label="Edit" onClick={() => onEdit(c)}><Pencil className="size-4"/></IconBtn>
+                                            <IconBtn label="Edit" className={"rounded-lg"} onClick={() => onEdit(c)}><Pencil className="size-4"/></IconBtn>
                                             <IconBtn label="Hapus" onClick={() => onDelete(c)} className={DANGER_BTN} disabled={deletingId === c._id}><Trash2 className="size-4"/></IconBtn>
                                         </div>
                                     </TableCell>
