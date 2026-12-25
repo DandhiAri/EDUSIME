@@ -45,11 +45,11 @@ const DEFAULT_NAV: NavItem[] = [
     label: "Akademik",
     icon: BookOpen,
     items: [
-      { label: "Tahun Ajaran" },
-      { label: "Mata Pelajaran" },
-      { label: "Jadwal Pelajaran" },
-      { label: "Nilai Rapor" },
-      { label: "Nilai (Tugas, Ulangan, UTS, UAS)" },
+      { label: "Tahun Ajaran", href: "/tahun_ajaran" },
+      { label: "Mata Pelajaran", href: "/pelajaran" },
+      { label: "Jadwal Pelajaran", href: "/jadwal" },
+      { label: "Nilai Rapor", href: "/nilai_rapor" },
+      { label: "Nilai (Tugas, Ulangan, UTS, UAS)", href: "/nilai" },
     ],
   },
   {
@@ -65,7 +65,7 @@ const DEFAULT_NAV: NavItem[] = [
   {
     label: "Presensi",
     icon: CalendarCheck,
-    items: [{ label: "Presensi Siswa" }, { label: "Catatan Presensi" }],
+    items: [{ label: "Presensi Siswa", href: "/presensi_siswa" }, { label: "Catatan Presensi", href: "/catatan_presensi" }],
   },
 ];
 
@@ -164,7 +164,7 @@ function SidebarFooterAccount({
           side={collapsed ? "right" : "top"}
           align={collapsed ? "end" : "start"}
           sideOffset={8}
-          className="w-56"
+          className="w-56 bg-card"
         >
           <DropdownMenuGroup>
             <DropdownMenuLabel className="font-normal">
