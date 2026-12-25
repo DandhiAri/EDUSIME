@@ -53,19 +53,11 @@ const DEFAULT_NAV: NavItem[] = [
     label: "Akademik",
     icon: BookOpen,
     items: [
-<<<<<<< HEAD
-      { label: "Tahun Ajaran", href: "/tahun_ajaran" },
-      { label: "Mata Pelajaran", href: "/pelajaran" },
-      { label: "Jadwal Pelajaran", href: "/jadwal" },
-      { label: "Nilai Rapor", href: "/nilai_rapor" },
-      { label: "Nilai (Tugas, Ulangan, UTS, UAS)", href: "/nilai" },
-=======
-      { label: "Tahun Ajaran", roles: ["admin"] },
-      { label: "Mata Pelajaran", roles: ["admin"] },
-      { label: "Jadwal Pelajaran" },
-      { label: "Nilai Rapor" },
-      { label: "Rekap Nilai", roles: ["admin", "guru"] },
->>>>>>> origin/development-test
+      { label: "Tahun Ajaran", href: "/tahun_ajaran", roles: ["admin"] },
+      { label: "Mata Pelajaran", href: "/pelajaran", roles: ["admin"] },
+      { label: "Jadwal Pelajaran", href: "/jadwal", roles: ["admin", "guru"] },
+      { label: "Nilai Rapor", href: "/nilai_rapor", roles: ["admin", "guru"] },
+      { label: "Nilai (Tugas, Ulangan, UTS, UAS)", href: "/nilai", roles: ["admin", "guru"] },
     ],
   },
   {
@@ -81,14 +73,10 @@ const DEFAULT_NAV: NavItem[] = [
   {
     label: "Presensi",
     icon: CalendarCheck,
-<<<<<<< HEAD
-    items: [{ label: "Presensi Siswa", href: "/presensi_siswa" }, { label: "Catatan Presensi", href: "/catatan_presensi" }],
-=======
     items: [
       { label: "Presensi Siswa" },
       { label: "Catatan Presensi", roles: ["admin", "guru"] },
     ],
->>>>>>> origin/development-test
   },
 ];
 
@@ -254,11 +242,11 @@ function SidebarFooterAccount({
           side={collapsed ? "right" : "top"}
           align={collapsed ? "end" : "start"}
           sideOffset={8}
-<<<<<<< HEAD
-          className="w-56 bg-card"
-=======
+
+          // className="w-56 bg-card"
+
           className="w-56 rounded-lg"
->>>>>>> origin/development-test
+
         >
           <DropdownMenuGroup>
             <DropdownMenuLabel className="font-normal">
