@@ -18,13 +18,13 @@ export async function createSubject(req: Request, res : Response) {
             subjectId: result.insertedId
         })
     } catch (error) {
-        res.json({
+        res.status(500).json({
             message: "Error creating subject",
         })
     }
 }
 
-export async function getAllSubjects(res: Response) {
+export async function getAllSubjects(_req: Request, res: Response) {
     try {
         const subjects = await subjectsRepository.findAll()
         res.status(200).json({

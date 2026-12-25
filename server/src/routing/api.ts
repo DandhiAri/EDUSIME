@@ -8,6 +8,7 @@ import ScheduleRoutes from "./schedule-route";
 import SubjectRoutes from "./subject-route";
 import DetailReportRoutes from "./detailReport-route";
 import AttendenceRoutes from "./attendence-route";
+import SchoolYearRoutes from "./schoolYear-route";
 import { authenticate, requireRole } from "../middleware/auth";
 // import { login, me } from "../controllers/authController";
 import AuthRotes from "./auth-route";
@@ -23,7 +24,7 @@ router.use("/teachers", authenticate, requireRole("admin"), TeacherRoutes)
 router.use("/students", authenticate, requireRole("admin","guru"), StudentRoutes)
 router.use("/schoolReports",authenticate, requireRole("admin","guru"), SchoolReportRoutes);
 router.use("/schedules",authenticate, requireRole("admin"),ScheduleRoutes);
-router.use("/schoolYears",authenticate,requireRole("admin"));
+router.use("/schoolYears",authenticate,requireRole("admin"),SchoolYearRoutes);
 router.use("/subjects",authenticate, requireRole("admin"), SubjectRoutes);
 router.use("/detailReports",authenticate, requireRole("admin"), DetailReportRoutes);
 router.use("/attendence",authenticate, requireRole("admin"), AttendenceRoutes);
