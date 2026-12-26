@@ -14,5 +14,6 @@ export type UpdateSubjectInput = z.infer<typeof updateSubjectSchema>;
 export interface Subject {
     _id: string,
     code: string,
+    name: string,
     kkm: string,
 }
