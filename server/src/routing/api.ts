@@ -17,7 +17,7 @@ const router = Router()
 // router.get("/me",authenticate,me)
 
 router.use("/auth", AuthRotes);
-router.use("/users", authenticate, requireRole("admin") ,UserRoutes);
+router.use("/users", authenticate, requireRole("admin","guru") ,UserRoutes);
 router.use("/classrooms", authenticate, requireRole("admin","guru"),ClassRoutes);
 router.use("/teachers", authenticate, requireRole("admin"), TeacherRoutes)
 router.use("/students", authenticate, requireRole("admin","guru"), StudentRoutes)

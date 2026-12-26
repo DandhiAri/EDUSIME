@@ -33,10 +33,12 @@ export async function updateUser(req: Request, res: Response) {
         })
     }
     try {
-        const result = await userRepository.update(id, {
-            ...parsed.data,
-            updatedAt: new Date(),
-        });
+        const { password, ...rest } = parsed.data;
+        const payload: Record<string, unknown> = {...rest, updatedAt: new Date()};
+        if (typeof password === "string" && password.trim().length > 0) {
+            payload.password = await bcrypt.hash(password, await bcrypt.genSalt(10));
+        }
+        const result = await userRepository.update(id, payload);
         if (result.matchedCount === 0) {
             return res.status(404).json({
                 message: "User tidak ditemukan"

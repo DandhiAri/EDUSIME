@@ -11,7 +11,7 @@ export const createUserSchema = z.object({
     role: roleSchema,
 })
 
-export const updateUserSchema = createUserSchema.omit({ password: true }).partial();
+export const updateUserSchema = createUserSchema.omit({ password: true }).extend({ password: z.string().min(6).optional().or(z.literal("")) }).partial();
 
 export const loginSchema = z.object({
     email: z.string().email().toLowerCase(),
