@@ -11,6 +11,7 @@ const ClassroomIndexPage = lazy(() => import("@/section/keanggotaan/kelas/kelas-
 const TeacherIndexPage = lazy(() => import("@/section/keanggotaan/guru/guru-index"));
 const TahunAjaranIndexPage = lazy(() => import("@/section/akademik/tahun_ajaran/index_tahun_ajaran"));
 const SubjectIndexPage = lazy(() => import("@/section/akademik/mata_pelajaran/index_mata_pelajaran"));
+const ScheduleIndexPage = lazy(() => import("@/section/akademik/jadwal_pelajaran/index_jadwal_pelajaran"));
 
 function Protected() {
   const { user, initializing } = useAuth();
@@ -28,6 +29,9 @@ export default function App() {
           <Route element={<Protected />}>
             <Route path="/tahun_ajaran" element={<TahunAjaranIndexPage />} />
             <Route path="/pelajaran" element={<SubjectIndexPage />} />
+            <Route element={<ProtectedRoute allowedRoles={["admin", "guru"]} />}>
+              <Route path="/jadwal" element={<ScheduleIndexPage />} />
+            </Route>
             <Route element={<ProtectedRoute allowedRoles={["admin", "guru"]} />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/siswa" element={<StudentIndexPage />} />

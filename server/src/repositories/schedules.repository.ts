@@ -15,8 +15,8 @@ export class ScheduleRepository {
     async findAll(f: ScheduleFilter) {
         const query : Filter<Schedule> = {}
         if(f.classroomId) query.classroomId = new ObjectId(f.classroomId);
-        if(f.subjectId) query.classroomId = new ObjectId(f.subjectId);
-        if(f.teacherId) query.classroomId = new ObjectId(f.teacherId);
+        if(f.subjectId) query.subjectId = new ObjectId(f.subjectId);
+        if(f.teacherId) query.teacherId = new ObjectId(f.teacherId);
 
         return await this.collection.find(query).toArray()
     }

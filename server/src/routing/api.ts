@@ -23,7 +23,7 @@ router.use("/classrooms", authenticate, requireRole("admin","guru"),ClassRoutes)
 router.use("/teachers", authenticate, requireRole("admin"), TeacherRoutes)
 router.use("/students", authenticate, requireRole("admin","guru"), StudentRoutes)
 router.use("/schoolReports",authenticate, requireRole("admin","guru"), SchoolReportRoutes);
-router.use("/schedules",authenticate, requireRole("admin"),ScheduleRoutes);
+router.use("/schedules",authenticate, requireRole("admin", "guru"),ScheduleRoutes);
 router.use("/schoolYears",authenticate,requireRole("admin"),SchoolYearRoutes);
 router.use("/subjects",authenticate, requireRole("admin"), SubjectRoutes);
 router.use("/detailReports",authenticate, requireRole("admin"), DetailReportRoutes);

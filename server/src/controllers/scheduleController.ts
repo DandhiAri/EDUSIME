@@ -21,7 +21,7 @@ function toScheduleResponse(schedule: Schedule) : ScheduleResponse {
 }
 
 export async function getSchedule(req: Request, res: Response) {
-    const { classroomId, subjectId, teacherId } = req.body;
+    const { classroomId, subjectId, teacherId } = req.query;
     if (subjectId !== undefined && !validId(subjectId)) {
         return res.status(400).json({message: "subjectId tidak valid"})
     }
@@ -86,7 +86,7 @@ export async function createSchedule(req: Request, res: Response) {
     if(!parsed.success) return res.status(400).json({message: "Data tidak valid", details: parsed.error.flatten()});
     try {
         const { classroomId, subjectId, teacherId, day, start_time, end_time, room } = parsed.data;
-        if(!ObjectId.isValid(classroomId) || !ObjectId.isValid(classroomId) || !ObjectId.isValid(classroomId)) return res.status(400).json({message: "Data tidak valid"});
+        if(!ObjectId.isValid(classroomId) || !ObjectId.isValid(subjectId) || !ObjectId.isValid(teacherId)) return res.status(400).json({message: "Data tidak valid"});
         const schedule = new Schedule(
             new ObjectId(),
             new ObjectId(classroomId),
