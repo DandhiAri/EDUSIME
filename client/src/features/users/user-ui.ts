@@ -18,6 +18,8 @@ export const ROLE_BADGE: Record<Role, { label: string; className: string }> = {
   guru: { label: "Guru", className: "border border-warning/50 bg-warning/25 text-foreground" },
   siswa: { label: "Siswa", className: "border border-success-text/30 bg-success-bg text-success-text" },
 };
+export const getRoleBadge = (role?: string | null) =>
+  ROLE_BADGE[role as Role] ?? { label: role || "Tidak diketahui", className: "border bg-muted text-muted-foreground" };
 export const ROLE_FILTER_LABEL: Record<"all" | Role, string> = { all: "Semua role", admin: "Admin", guru: "Guru", siswa: "Siswa" };
 
 export const SELECT_TRIGGER = "h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm shadow-none dark:bg-card";
@@ -27,8 +29,8 @@ export const DANGER_BTN = "border-destructive/40 bg-destructive/10 text-destruct
 
 export const getId = (u: Partial<UserWithId>) => u._id ?? u.id ?? "";
 
-export const getInitials = (name: string) =>
-  name.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("");
+export const getInitials = (name?: string | null) =>
+  (name ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "U";
 
 export const formatDateId = (iso?: string | Date) =>
   iso ? new Date(iso).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-";

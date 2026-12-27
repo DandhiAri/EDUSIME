@@ -6,15 +6,21 @@ import { updateUserSchema, createUserSchema } from "@shareit/shared"
 import type { User as UserResponse } from "@shareit/shared"
 import bcrypt from "bcrypt";
 
+function toISOString(value: Date | string | undefined, fallback: Date): string {
+    const date = value instanceof Date ? value : typeof value === "string" ? new Date(value) : fallback;
+    return Number.isNaN(date.getTime()) ? fallback.toISOString() : date.toISOString();
+}
+
 function toUserResponse(user: Users): UserResponse {
+    const createdAtFallback = user._id.getTimestamp();
     return {
         _id: user._id.toString(),
         name: user.name,
         email: user.email,
         number_phone: user.number_phone,
         role: user.role,
-        createdAt: user.createdAt.toISOString(),
-        updatedAt: user.updatedAt.toISOString(),
+        createdAt: toISOString(user.createdAt, createdAtFallback),
+        updatedAt: toISOString(user.updatedAt, createdAtFallback),
     }
 }
 

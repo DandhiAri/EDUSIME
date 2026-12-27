@@ -3,7 +3,7 @@ import type { User } from "@shareit/shared";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { DANGER_BTN, ROLE_BADGE, formatDateId, getId, getInitials } from "./user-ui";
+import { DANGER_BTN, formatDateId, getId, getInitials, getRoleBadge } from "./user-ui";
 
 const TH = "text-[11px] uppercase tracking-wider";
 
@@ -46,17 +46,17 @@ export function UserTable({ users, loading, activeId, deletingId, onSelect, onEd
             users.map((u) => {
               const id = getId(u);
               const selected = id === activeId;
-              const badge = ROLE_BADGE[u.role];
+              const badge = getRoleBadge(u.role);
               return (
                 <TableRow key={id} data-state={selected ? "selected" : undefined} onClick={() => onSelect(id)}
                   className={cn("cursor-pointer", selected && "bg-primary/10 hover:bg-primary/15")}>
                   <TableCell className="whitespace-nowrap">
                     <div className="flex items-center gap-3">
                       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-accent-foreground">{getInitials(u.name)}</span>
-                      <div><p className="font-bold">{u.name}</p><p className="text-xs text-muted-foreground">{u.email}</p></div>
+                      <div><p className="font-bold">{u.name || "Nama tidak tersedia"}</p><p className="text-xs text-muted-foreground">{u.email || "Email tidak tersedia"}</p></div>
                     </div>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap tabular-nums text-muted-foreground">{u.number_phone}</TableCell>
+                  <TableCell className="whitespace-nowrap tabular-nums text-muted-foreground">{u.number_phone || "-"}</TableCell>
                   <TableCell className="whitespace-nowrap"><span className={cn("inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold", badge.className)}>{badge.label}</span></TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateId(u.createdAt)}</TableCell>
                   <TableCell className="whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
